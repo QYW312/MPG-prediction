@@ -1,0 +1,807 @@
+---
+title: "Auto MPG Linear Regression Analysis"
+output:
+  pdf_document:
+    toc: true
+    number_sections: true
+    latex_engine: xelatex
+header-includes:
+  - \usepackage{float}
+---
+
+# Setup and Data Preparation
+
+```{r setup, include=FALSE}
+# 01. Setup and data preparation ----
+if (!isTRUE(knitr::opts_knit$get("child"))) {
+  knitr::opts_chunk$set(echo = FALSE, results = "markup", fig.keep = "all",
+                        message = FALSE, warning = FALSE)
+}
+options(knitr.kable.NA = "")
+
+# Keep each PDF table and its caption together on one page.
+# If the remaining space is too small, the entire table moves to the next page.
+# Retain normal table rendering for HTML and other formats.
+report_table <- function(x, ...) {
+  if (knitr::is_latex_output()) {
+    tab <- knitr::kable(x, ..., format = "latex", longtable = FALSE,
+                       table.envir = "table", position = "H")
+    # Explicit raw-LaTeX block: Pandoc must not interpret table commands as Markdown.
+    # Captions use "95 percent" to avoid version-dependent escaping of percent signs.
+    knitr::asis_output(paste0("\n\n```{=latex}\n",
+                              paste(as.character(tab), collapse = "\n"),
+                              "\n```\n\n"))
+  } else {
+    knitr::kable(x, ...)
+  }
+}
+library(ggplot2)
+origin_colors <- c(USA = "#315D86", Europe = "#B8572C", Japan = "#00796B")
+paper_theme <- theme_minimal(base_size = 11) +
+  theme(panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", size = 12, color = "#173449"),
+        strip.text = element_text(face = "bold", color = "#173449"))
+```
+
+## Data Loading and Cleaning
+
+```{r data-cleaning}
+# The local copy is optional when the UCI download is available.
+if (!dir.exists("data")) dir.create("data")
+local_data <- "data/auto-mpg.data"
+uci_data <- "https://archive.ics.uci.edu/ml/machine-learning-databases/auto-mpg/auto-mpg.data"
+data_source <- if (file.exists(local_data)) local_data else uci_data
+
+mpg_raw <- read.table(
+  data_source,
+  header = FALSE,
+  na.strings = "?",
+  quote = "\"",
+  comment.char = "",
+  col.names = c(
+    "mpg", "cylinders", "displacement", "horsepower", "weight",
+    "acceleration", "model_year", "origin", "car_name"
+  )
+)
+
+mpg_clean <- mpg_raw[!is.na(mpg_raw$horsepower), ]
+mpg_clean$model_year <- 1900 + mpg_clean$model_year
+mpg_clean$origin <- factor(
+  mpg_clean$origin,
+  levels = c(1, 2, 3),
+  labels = c("USA", "Europe", "Japan")
+)
+```
+
+## Training and Test Split
+
+```{r data-split}
+train <- subset(mpg_clean, model_year <= 1979)
+test  <- subset(mpg_clean, model_year >= 1980)
+
+stopifnot(
+  nrow(train) + nrow(test) == nrow(mpg_clean),
+  max(train$model_year) < min(test$model_year)
+)
+
+write.csv(train, "data/mpg_train.csv", row.names = FALSE)
+write.csv(test, "data/mpg_test.csv", row.names = FALSE)
+```
+
+# Exploratory Data Analysis (EDA)
+
+## Descriptive Statistics
+
+```{r summary-by-variable}
+# 02. Exploratory data analysis on the training sample ----
+numeric_variables <- c(
+  "mpg", "cylinders", "displacement", "horsepower", "weight",
+  "acceleration", "model_year"
+)
+
+summary_by_variable <- t(sapply(train[numeric_variables], function(x) {
+  c(Mean = mean(x), SD = sd(x), Median = median(x), Min = min(x), Max = max(x))
+}))
+
+report_table(summary_by_variable, digits = 2, caption = "Summary of numerical variables")
+```
+
+```{r summary-by-origin}
+summary_by_origin <- t(sapply(split(train, train$origin), function(cars) {
+  c(
+    N = nrow(cars),
+    Percent = 100 * nrow(cars) / nrow(train),
+    `Mean MPG` = mean(cars$mpg),
+    `SD of MPG` = sd(cars$mpg),
+    `Mean weight` = mean(cars$weight),
+    `Mean horsepower` = mean(cars$horsepower)
+  )
+}))
+weight_gap <- summary_by_origin["USA", "Mean weight"] - summary_by_origin["Japan", "Mean weight"]
+upper_japan <- max(train$weight[train$origin == "Japan"])
+above_japan <- sum(train$origin == "USA" & train$weight > upper_japan)
+```
+
+```{r origin-summary-table}
+table_origin <- report_table(summary_by_origin, digits = 2,
+             col.names = c("N", "Share (%)", "Mean MPG", "SD (MPG)", "Weight (lb)", "Power (hp)"),
+             caption = "Training vehicles by origin. Weight and horsepower are group means.")
+table_origin
+```
+
+## Vehicle Weight, Horsepower, and Origin
+
+```{r mpg-weight, fig.width=8, fig.height=3.4}
+plot_weight <- ggplot(train, aes(x = weight, y = mpg)) +
+  geom_point(aes(color = origin, size = horsepower), alpha = 0.6) +
+  geom_smooth(
+    aes(linetype = "Linear"), method = "lm", formula = y ~ x,
+    se = FALSE, color = "gray40"
+  ) +
+  geom_smooth(
+    aes(linetype = "LOESS"), method = "loess", formula = y ~ x,
+    se = FALSE, color = "black"
+  ) +
+  scale_linetype_manual(values = c(Linear = "dashed", LOESS = "solid")) +
+  labs(
+    title = "Fuel economy and weight, 1970-1979",
+    x = "Weight (lbs)", y = "MPG",
+    color = "Origin", size = "Horsepower", linetype = "Trend"
+  ) +
+  scale_color_manual(values = origin_colors) +
+  paper_theme +
+  theme(legend.key.height = grid::unit(0.4, "cm"),
+        legend.spacing.y = grid::unit(0.18, "cm"),
+        legend.margin = margin(2, 2, 2, 2))
+plot_weight
+```
+
+```{r weight-overlap, fig.width=8, fig.height=2.6}
+plot_overlap <- ggplot(train, aes(weight, origin, color = origin)) +
+  geom_vline(xintercept = upper_japan, linetype = "dashed", color = "#5F7583") +
+  geom_point(position = position_jitter(width = 0, height = 0.23, seed = 5205),
+             alpha = 0.65, size = 1.9) +
+  scale_color_manual(values = origin_colors, guide = "none") +
+  scale_y_discrete(limits = rev(levels(train$origin))) +
+  labs(title = "Where the weight distributions overlap", x = "Weight (lb)", y = NULL) +
+  paper_theme
+plot_overlap
+```
+
+```{r mpg-origin}
+ggplot(train, aes(x = origin, y = mpg, fill = origin)) +
+  geom_boxplot() +
+  labs(title = "MPG Distribution by Origin", x = "Origin", y = "MPG", fill = "Origin") +
+  theme_minimal()
+```
+
+```{r mpg-weight-facets}
+ggplot(train, aes(x = weight, y = mpg, color = horsepower)) +
+  geom_point(alpha = 0.7, size = 2) +
+  facet_wrap(~ origin) +
+  scale_color_viridis_c() +
+  labs(
+    title = "MPG vs. Vehicle Weight, Faceted by Origin",
+    x = "Weight (lbs)", y = "MPG", color = "Horsepower"
+  ) +
+  theme_minimal()
+```
+
+## MPG Trends over Model Years
+
+```{r mpg-model-year}
+avg_mpg <- aggregate(mpg ~ model_year + origin, data = train, FUN = mean)
+
+ggplot(avg_mpg, aes(x = model_year, y = mpg, color = origin)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2.5) +
+  scale_x_continuous(breaks = sort(unique(train$model_year))) +
+  scale_color_manual(values = c("USA" = "#1f77b4", "Europe" = "#ff7f0e", "Japan" = "#2ca02c")) +
+  labs(
+    title = NULL,
+    x = "Model year", y = "Average MPG", color = "Origin"
+  ) +
+  theme_minimal()
+```
+
+## Correlation Analysis
+
+```{r correlation-heatmap}
+correlations <- as.data.frame(as.table(cor(train[numeric_variables])))
+names(correlations) <- c("variable_x", "variable_y", "correlation")
+correlations$variable_x <- factor(correlations$variable_x, levels = numeric_variables)
+correlations$variable_y <- factor(correlations$variable_y, levels = rev(numeric_variables))
+
+ggplot(correlations, aes(x = variable_x, y = variable_y, fill = correlation)) +
+  geom_tile(color = "white", linewidth = 0.5) +
+  geom_text(aes(label = sprintf("%.2f", correlation)), size = 4) +
+  scale_fill_gradient2(
+    low = "#3B4CC0", mid = "white", high = "#B40426", midpoint = 0, limits = c(-1, 1)
+  ) +
+  labs(title = NULL, x = NULL, y = NULL, fill = "Correlation") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), panel.grid = element_blank()) +
+  coord_fixed()
+```
+
+## Response Transformation
+
+```{r mpg-response-spread, fig.width=9, fig.height=4.5}
+fit_mpg <- lm(
+  mpg ~ cylinders + displacement + horsepower + weight +
+    acceleration + model_year + origin,
+  data = train
+)
+fit_log_mpg <- update(fit_mpg, log(mpg) ~ .)
+
+scale_location <- function(fit, label) {
+  data.frame(
+    response = factor(label, levels = c("Original MPG", "Log MPG")),
+    fitted_value = fitted(fit),
+    spread = sqrt(abs(rstandard(fit)))
+  )
+}
+
+residual_spread <- rbind(
+  scale_location(fit_mpg, "Original MPG"),
+  scale_location(fit_log_mpg, "Log MPG")
+)
+
+ggplot(residual_spread, aes(x = fitted_value, y = spread)) +
+  geom_point(alpha = 0.45) +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE, color = "#A53437") +
+  facet_wrap(~ response, scales = "free_x") +
+  labs(
+    title = "Residual Spread Before and After Logging MPG",
+    x = "Fitted value (model scale)",
+    y = "Square root of absolute standardized residual"
+  ) +
+  theme_minimal()
+```
+
+# Model Selection and Cross-Validation
+
+## Full Linear Model
+
+```{r model-selection}
+# 03. Model selection and ten-fold cross-validation ----
+model <- fit_mpg
+full_summary <- summary(model)
+full_f <- full_summary$fstatistic
+full_p <- pf(full_f[1], full_f[2], full_f[3], lower.tail = FALSE)
+
+term_labels <- function(terms) {
+  terms[terms == "I(((weight - 3000)/1000)^2)"] <- "Centered weight squared"
+  terms[terms == "weight"] <- "Weight (lb)"
+  terms[terms == "origin"] <- "Origin"
+  terms[terms == "model_year"] <- "Model year"
+  terms[terms == "originEurope"] <- "Europe vs. USA"
+  terms[terms == "originJapan"] <- "Japan vs. USA"
+  terms
+}
+
+coefficient_table <- function(model_summary, caption) {
+  tests <- coef(model_summary)
+  results <- data.frame(
+    Term = term_labels(rownames(tests)),
+    Estimate = sprintf("%.4g", tests[, "Estimate"]),
+    SE = sprintf("%.4g", tests[, "Std. Error"]),
+    t = tests[, "t value"],
+    `p-value` = format.pval(tests[, "Pr(>|t|)"], digits = 3),
+    check.names = FALSE,
+    row.names = NULL
+  )
+  report_table(results, digits = 2, caption = caption)
+}
+coefficient_table(full_summary, "Full linear model for MPG")
+```
+
+```{r full-model-diagnostics, fig.width=8, fig.height=7}
+plot_diagnostics <- function(fit) {
+  old_par <- par(mfrow = c(2, 2))
+  on.exit(par(old_par))
+  plot(fit, which = c(1, 2, 3, 5))
+}
+
+plot_diagnostics(model)
+```
+
+## Prespecified Models for Origin Comparisons
+
+```{r prespecified-origin-models}
+m_base <- lm(mpg ~ weight + horsepower + model_year, data = train)
+m_origin <- update(m_base, . ~ . + origin)
+```
+
+## AIC-Based Variable Selection
+
+```{r exploratory-aic-selection}
+intercept_model <- lm(mpg ~ 1, data = train)
+aic_scope <- list(lower = formula(intercept_model), upper = formula(model))
+
+aic_models <- list(
+  Forward = step(intercept_model, scope = aic_scope, direction = "forward", trace = 0),
+  Backward = step(model, scope = aic_scope, direction = "backward", trace = 0),
+  Stepwise = step(intercept_model, scope = aic_scope, direction = "both", trace = 0)
+)
+
+aic_summary <- data.frame(
+  Method = names(aic_models),
+  `Selected predictors` = vapply(aic_models, function(candidate) {
+    paste(attr(terms(candidate), "term.labels"), collapse = ", ")
+  }, character(1)),
+  AIC = vapply(aic_models, AIC, numeric(1)),
+  check.names = FALSE,
+  row.names = NULL
+)
+
+report_table(aic_summary, digits = 2, caption = "Exploratory AIC search results")
+```
+
+## Multicollinearity in the Full Model
+
+```{r selection-collinearity}
+size_predictors <- c("weight", "displacement", "cylinders", "horsepower")
+full_vif <- car::vif(model)
+size_vif <- data.frame(
+  Predictor = size_predictors,
+  VIF = unname(full_vif[size_predictors, "GVIF"])
+)
+
+report_table(size_vif, digits = 2, caption = "VIFs for correlated predictors in the full model")
+```
+
+## Candidate Model Specifications
+
+```{r refinement-candidates}
+full_formula <- formula(model)
+
+refinement_formulas <- function(reduced_formula) {
+  full_quadratic <- update(full_formula, . ~ . + I(((weight - 3000) / 1000)^2))
+  reduced_quadratic <- update(
+    reduced_formula, . ~ . + weight + I(((weight - 3000) / 1000)^2)
+  )
+
+  list(
+    "Full linear" = full_formula,
+    "Reduced linear" = reduced_formula,
+    "Full with log weight" = update(full_formula, . ~ . - weight + log(weight)),
+    "Full with log horsepower" = update(
+      full_formula, . ~ . - horsepower + log(horsepower)
+    ),
+    "Full with quadratic weight" = full_quadratic,
+    "Reduced with quadratic weight" = reduced_quadratic,
+    "Full log MPG" = update(full_formula, log(mpg) ~ .),
+    "Full log MPG + quadratic" = update(full_quadratic, log(mpg) ~ .),
+    "Reduced log MPG + quadratic" = update(reduced_quadratic, log(mpg) ~ .),
+    "Full log MPG + quadratic + interaction" = update(
+      full_quadratic, log(mpg) ~ . + weight:origin
+    ),
+    "Reduced log MPG + quadratic + interaction" = update(
+      reduced_quadratic, log(mpg) ~ . + origin + weight:origin
+    )
+  )
+}
+
+predict_mpg <- function(fit, newdata) {
+  prediction <- predict(fit, newdata = newdata)
+  if (identical(formula(fit)[[2L]], quote(log(mpg)))) {
+    prediction <- exp(prediction) * mean(exp(residuals(fit)))
+  }
+  prediction
+}
+
+candidate_formulas <- refinement_formulas(formula(aic_models$Stepwise))
+candidate_fits <- lapply(candidate_formulas, function(specification) {
+  lm(specification, data = train)
+})
+```
+
+## Ten-Fold Cross-Validation and Candidate Comparison
+
+```{r refinement-cross-validation}
+set.seed(5205)
+fold_id <- sample(rep(seq_len(10L), length.out = nrow(train)))
+cv_predictions <- matrix(
+  NA_real_, nrow = nrow(train), ncol = length(candidate_formulas),
+  dimnames = list(NULL, names(candidate_formulas))
+)
+
+for (fold in seq_len(10L)) {
+  held_out <- fold_id == fold
+  fold_train <- train[!held_out, ]
+  fold_validation <- train[held_out, ]
+  fold_intercept <- lm(mpg ~ 1, data = fold_train)
+  fold_reduced <- step(
+    fold_intercept, scope = aic_scope, direction = "both", trace = 0
+  )
+  fold_formulas <- refinement_formulas(formula(fold_reduced))
+
+  cv_predictions[held_out, ] <- vapply(fold_formulas, function(specification) {
+    fold_fit <- lm(specification, data = fold_train)
+    predict_mpg(fold_fit, newdata = fold_validation)
+  }, numeric(nrow(fold_validation)))
+}
+
+cv_rmse <- sqrt(colMeans((train$mpg - cv_predictions)^2))
+
+max_adjusted_gvif <- function(fit) {
+  if (any(attr(terms(fit), "order") > 1L)) {
+    return(NA_real_)
+  }
+  vif <- car::vif(fit)
+  if (is.matrix(vif)) {
+    return(max(vif[, "GVIF^(1/(2*Df))"]))
+  }
+  max(sqrt(vif))
+}
+
+refinement_summary <- data.frame(
+  Candidate = names(candidate_fits),
+  `CV RMSE (MPG)` = cv_rmse,
+  AIC = vapply(candidate_fits, AIC, numeric(1)),
+  `Max. adj. GVIF` = vapply(candidate_fits, max_adjusted_gvif, numeric(1)),
+  check.names = FALSE,
+  row.names = NULL
+)
+
+report_table(refinement_summary[order(cv_rmse), ], digits = 3,
+             caption = "Ten-fold cross-validation (1970-1979). Compare AIC only within a response scale.")
+```
+
+```{r candidate-comparison, results="hide"}
+table_candidates <- report_table(refinement_summary[, 1:3], digits = 3,
+             caption = "Ten-fold prediction errors in MPG. Compare AIC only within a response scale.")
+table_candidates
+```
+
+```{r refinement-residuals, fig.width=9, fig.height=3.0}
+plot_candidates <- c(
+  "Full linear", "Reduced with quadratic weight", "Reduced log MPG + quadratic"
+)
+candidate_residuals <- do.call(rbind, lapply(plot_candidates, function(label) {
+  fit <- candidate_fits[[label]]
+  data.frame(
+    candidate = factor(label, levels = plot_candidates),
+    fitted_value = fitted(fit),
+    standardized_residual = rstandard(fit)
+  )
+}))
+
+plot_residuals <- ggplot(candidate_residuals, aes(x = fitted_value, y = standardized_residual)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray60") +
+  geom_point(alpha = 0.42, color = "#315D86") +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE, color = "#A53437") +
+  facet_wrap(~ candidate, scales = "free_x") +
+  scale_x_continuous(n.breaks = 4) +
+  labs(x = "Fitted value (model scale)", y = "Standardized residual") +
+  paper_theme +
+  theme(panel.spacing.x = grid::unit(1.2, "lines"))
+plot_residuals
+```
+
+## Final Predictive Model
+
+```{r final-predictive-model}
+final_candidate <- "Reduced log MPG + quadratic"
+final_formula <- candidate_formulas[[final_candidate]]
+final_model <- lm(final_formula, data = train)
+final_summary <- summary(final_model)
+```
+
+Selected model: `r final_candidate`.
+
+```{r validation-cv, results="hide"}
+cv_table <- data.frame(
+  Candidate = names(cv_rmse),
+  `CV RMSE (MPG)` = unname(cv_rmse),
+  Selected = ifelse(names(cv_rmse) == final_candidate, "Yes", ""),
+  check.names = FALSE
+)
+report_table(cv_table[order(cv_rmse), ], row.names = FALSE, digits = 3,
+             caption = "Ten-fold cross-validation for the 1970-1979 model years")
+```
+
+```{r residual-summaries}
+residual_summary <- rbind(
+  "Full (MPG)" = quantile(residuals(model)),
+  "Selected (log MPG)" = quantile(residuals(final_model))
+)
+report_table(residual_summary, digits = 4, caption = "Training residual quantiles")
+```
+
+```{r model-summary-table}
+table_model <- coefficient_table(final_summary, "Selected regression for log MPG with two-sided coefficient tests")
+table_model
+```
+
+# Hypothesis Testing and Adjusted Comparisons
+
+## Overall F-Test
+
+```{r hypothesis-testing}
+# 04. Hypothesis tests and adjusted comparisons ----
+overall_f <- final_summary$fstatistic
+overall_p <- pf(overall_f[1], overall_f[2], overall_f[3], lower.tail = FALSE)
+```
+
+## Feature Importance: Partial R-Squared
+
+```{r partial-r-squared}
+reduced_feature_models <- list(
+  Weight = update(final_model, . ~ . - weight - I(((weight - 3000) / 1000)^2)),
+  `Model year` = update(final_model, . ~ . - model_year),
+  Origin = update(final_model, . ~ . - origin)
+)
+
+reduced_rss <- vapply(reduced_feature_models, deviance, numeric(1))
+partial_r2 <- (reduced_rss - deviance(final_model)) / reduced_rss
+# Compare two weights at fixed year and origin on the fitted log scale.
+weight_example <- data.frame(weight = c(2500, 3000), model_year = 1975, origin = "USA")
+weight_drop_pct <- -100 * expm1(diff(predict(final_model, newdata = weight_example)))
+
+feature_table <- data.frame(
+  Feature = names(partial_r2),
+  `Partial R-squared` = unname(partial_r2),
+  check.names = FALSE
+)
+report_table(feature_table, digits = 3, caption = "Partial R-squared by feature")
+```
+
+## Origin Effect: Partial F-Test
+
+```{r origin-partial-f}
+origin_test <- anova(m_base, m_origin)
+origin_p <- origin_test[2, "Pr(>F)"]
+report_table(
+  data.frame(Model = c("Without origin", "With origin"), origin_test),
+  digits = 5, row.names = FALSE,
+  col.names = c("Model", "Residual df", "RSS", "df", "Sum of squares", "F", "p-value"),
+  caption = "Partial F test before and after adding origin"
+)
+```
+
+## Pairwise Origin Comparisons with Tukey Adjustment
+
+```{r origin-tukey-comparisons}
+origin_levels <- m_origin$xlevels$origin
+origin_profiles <- data.frame(
+  weight = mean(train$weight),
+  horsepower = mean(train$horsepower),
+  model_year = mean(train$model_year),
+  origin = factor(origin_levels, levels = origin_levels)
+)
+origin_design <- model.matrix(
+  delete.response(terms(m_origin)), origin_profiles,
+  contrasts.arg = m_origin$contrasts, xlev = m_origin$xlevels
+)
+
+origin_pairs <- combn(seq_along(origin_levels), 2)
+comparison_rows <- origin_pairs[2, ]
+reference_rows <- origin_pairs[1, ]
+contrast_matrix <- origin_design[comparison_rows, , drop = FALSE] -
+  origin_design[reference_rows, , drop = FALSE]
+differences <- drop(contrast_matrix %*% coef(m_origin))
+contrast_se <- sqrt(rowSums((contrast_matrix %*% vcov(m_origin)) * contrast_matrix))
+
+origin_df <- df.residual(m_origin)
+tukey_critical <- qtukey(0.95, length(origin_levels), origin_df) / sqrt(2)
+tukey_p <- ptukey(
+  sqrt(2) * abs(differences / contrast_se), length(origin_levels), origin_df,
+  lower.tail = FALSE
+)
+
+origin_comparisons <- data.frame(
+  Comparison = paste(origin_levels[comparison_rows], origin_levels[reference_rows], sep = " - "),
+  `Difference (MPG)` = differences,
+  `95% lower` = differences - tukey_critical * contrast_se,
+  `95% upper` = differences + tukey_critical * contrast_se,
+  `Tukey p-value` = tukey_p,
+  check.names = FALSE,
+  row.names = NULL
+)
+smallest_tukey <- which.min(tukey_p)
+japan_usa <- match("Japan - USA", origin_comparisons$Comparison)
+raw_means <- summary_by_origin[origin_levels, "Mean MPG"]
+raw_gaps <- unname(raw_means[comparison_rows] - raw_means[reference_rows])
+heavy_example <- transform(weight_example, weight = weight + 1000)
+heavy_drop <- -100 * expm1(diff(predict(final_model, newdata = heavy_example)))
+```
+
+```{r comparison-table}
+pair_table <- data.frame(
+  Pair = origin_comparisons$Comparison,
+  Raw = raw_gaps, Adjusted = differences,
+  `95% interval` = sprintf("[%.2f, %.2f]", origin_comparisons[["95% lower"]],
+                           origin_comparisons[["95% upper"]]),
+  `Adjusted p` = sprintf("%.3f", tukey_p), check.names = FALSE
+)
+table_contrasts <- report_table(pair_table, digits = 2, row.names = FALSE,
+             caption = "Differences in MPG, first group minus second. Intervals are simultaneous for adjusted contrasts.")
+table_contrasts
+```
+
+# Model Diagnostics and Influence
+
+## Residual Diagnostic Plots
+
+```{r diagnostics, fig.width=8, fig.height=4.9}
+# 05. Diagnostics and influence ----
+plot_diagnostics(final_model)
+```
+
+## Variance Inflation Factors
+
+```{r VIF}
+vif_values <- car::vif(final_model)
+vif_table <- data.frame(Term = term_labels(rownames(vif_values)), vif_values)
+table_vif <- report_table(vif_table, row.names = FALSE, digits = 2,
+             col.names = c("Term", "GVIF", "df", "Adjusted GVIF"),
+             caption = "Collinearity diagnostics for the final model")
+table_vif
+```
+
+## Influential Observations and Sensitivity Analysis
+
+```{r final-model-influence}
+fit_rows <- match(rownames(model.frame(final_model)), rownames(train))
+influence <- data.frame(
+  Case = rownames(model.frame(final_model)),
+  Vehicle = train$car_name[fit_rows],
+  Year = train$model_year[fit_rows],
+  `Cook distance` = cooks.distance(final_model),
+  Leverage = hatvalues(final_model),
+  check.names = FALSE,
+  row.names = NULL
+)
+
+cook_cutoff <- 4 / nobs(final_model)
+leverage_cutoff <- 2 * final_model$rank / nobs(final_model)
+cook_flag <- influence$`Cook distance` > cook_cutoff
+leverage_flag <- influence$Leverage > leverage_cutoff
+flagged <- influence[cook_flag | leverage_flag, ]
+flagged <- flagged[order(flagged$`Cook distance`, decreasing = TRUE), ]
+report_table(
+  head(flagged, 6), row.names = FALSE, digits = 3,
+  caption = "Flagged training cases by Cook's distance"
+)
+
+most_influential <- which.max(influence$`Cook distance`)
+sensitivity_model <- lm(formula(final_model), data = train[-fit_rows[most_influential], ])
+mpg_change <- abs(predict_mpg(final_model, train) - predict_mpg(sensitivity_model, train))
+```
+
+## Leave-One-Out Sensitivity of the Origin Test
+
+```{r origin-sensitivity}
+# Check whether any single training observation changes the origin test.
+origin_loo_p <- vapply(seq_len(nrow(train)), function(i) {
+  remaining <- train[-i, ]
+  base_i <- update(m_base, data = remaining)
+  origin_i <- update(m_origin, data = remaining)
+  anova(base_i, origin_i)[2, "Pr(>F)"]
+}, numeric(1))
+```
+
+# Out-of-Sample Model Validation (1980–1982)
+
+## Prediction and Evaluation Metrics
+
+```{r validation}
+# 06. Validation on the 1980-1982 vehicles ----
+test_pred <- predict_mpg(final_model, newdata = test)
+test_error <- test$mpg - test_pred
+test_mspr <- mean(test_error^2)
+test_rmse <- sqrt(test_mspr)
+test_mae <- mean(abs(test_error))
+test_mape <- 100 * mean(abs(test_error) / test$mpg)
+baseline_rmse <- sqrt(mean((test$mpg - mean(train$mpg))^2))
+
+# Use the log-scale prediction quantiles for individual vehicles.
+log_pi <- predict(final_model, newdata = test, interval = "prediction", level = 0.95)
+validation <- data.frame(
+  year = factor(test$model_year), vehicle = test$car_name,
+  actual = test$mpg, predicted = test_pred, error = test_error,
+  lower = exp(log_pi[, "lwr"]), upper = exp(log_pi[, "upr"])
+)
+validation$covered <- with(validation, actual >= lower & actual <= upper)
+```
+
+## Prediction Performance by Model Year
+
+```{r validation-by-year}
+year_groups <- split(validation, validation$year)
+year_groups[["Overall"]] <- validation
+validation_table <- do.call(rbind, lapply(year_groups, function(d) {
+  mspr <- mean(d$error^2)
+  data.frame(
+    N = nrow(d), `Mean error` = mean(d$error), MSPR = mspr, RMSE = sqrt(mspr),
+    MAE = mean(abs(d$error)), `MAPE (%)` = 100 * mean(abs(d$error) / d$actual),
+    `Coverage (%)` = 100 * mean(d$covered), check.names = FALSE
+  )
+}))
+```
+
+```{r validation-log-scale}
+train_mse_log <- deviance(final_model) / df.residual(final_model)
+test_pred_log <- log_pi[, "fit"]
+test_mspr_log <- mean((log(test$mpg) - test_pred_log)^2)
+```
+
+```{r validation-results}
+table_validation <- report_table(validation_table, digits = c(0, 2, 3, 3, 2, 2, 1),
+             caption = "Errors by model year and coverage of 95 percent prediction intervals. Positive mean errors denote underprediction.")
+table_validation
+```
+
+## Observed vs. Predicted MPG
+
+```{r observed-vs-predicted, fig.width=8, fig.height=3.5}
+year_colors <- c("1980" = "#B74C27", "1981" = "#236A99", "1982" = "#11796F")
+plot_predictions <- ggplot(validation, aes(predicted, actual, color = year)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "gray35") +
+  geom_point(size = 2, alpha = 0.85) +
+  facet_wrap(~ year, nrow = 1) +
+  coord_equal(xlim = c(15, 48), ylim = c(15, 48)) +
+  scale_color_manual(values = year_colors, guide = "none") +
+  labs(title = NULL, x = "Predicted MPG", y = "Observed MPG") +
+  paper_theme +
+  theme(panel.grid.minor = element_blank())
+plot_predictions
+```
+
+## Prediction Error Analysis by Year
+
+```{r errors-by-year, fig.width=8, fig.height=2.75}
+ggplot(validation, aes(error, year, color = year)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "gray35") +
+  geom_boxplot(width = 0.55, outlier.shape = NA, orientation = "y") +
+  geom_point(position = position_jitter(width = 0, height = 0.17, seed = 5205),
+             size = 1.8, alpha = 0.75) +
+  scale_y_discrete(limits = rev(levels(validation$year))) +
+  scale_color_manual(values = year_colors, guide = "none") +
+  labs(title = NULL, x = "Observed minus predicted MPG", y = NULL) +
+  theme_minimal()
+```
+
+```{r errors-1980}
+cars_1980 <- year_groups[["1980"]]
+share_1980 <- sum(cars_1980$error^2) / sum(test_error^2)
+largest_1980 <- head(cars_1980[order(-abs(cars_1980$error)), ], 4)
+share_largest <- sum(largest_1980$error^2) / sum(cars_1980$error^2)
+report_table(
+  largest_1980[, c("vehicle", "actual", "predicted", "error")],
+  col.names = c("Vehicle", "Observed", "Predicted", "Error"),
+  row.names = FALSE, digits = 2, caption = "Four largest absolute errors in 1980, in MPG"
+)
+```
+
+## Prediction Intervals and Empirical Coverage
+
+```{r prediction-intervals, fig.width=8, fig.height=4.4}
+validation$position <- ave(validation$predicted, validation$year,
+                           FUN = function(x) rank(x, ties.method = "first"))
+ggplot(validation, aes(position, actual)) +
+  geom_linerange(aes(ymin = lower, ymax = upper), color = "#9EB6CC", linewidth = 0.9) +
+  geom_point(aes(color = covered, shape = covered), size = 2) +
+  facet_wrap(~ year, nrow = 1, scales = "free_x") +
+  scale_x_continuous(breaks = c(1, 10, 20, 30)) +
+  scale_color_manual(NULL, values = c("FALSE" = "#B63C19", "TRUE" = "#184B70"),
+                     labels = c("Outside interval", "Inside interval")) +
+  scale_shape_manual(NULL, values = c("FALSE" = 17, "TRUE" = 16),
+                     labels = c("Outside interval", "Inside interval")) +
+  labs(title = "Prediction Intervals and Observed MPG", x = "Vehicle rank by predicted MPG", y = "MPG") +
+  theme_minimal() +
+  theme(legend.position = "bottom", panel.grid.minor = element_blank())
+```
+
+```{r prediction-coverage}
+coverage_table <- do.call(rbind, lapply(year_groups, function(d) {
+  data.frame(
+    N = nrow(d), Inside = sum(d$covered), Below = sum(d$actual < d$lower),
+    Above = sum(d$actual > d$upper), `Coverage (%)` = 100 * mean(d$covered),
+    check.names = FALSE
+  )
+}))
+report_table(coverage_table, digits = 1, caption = "Observed coverage of 95 percent prediction intervals")
+```

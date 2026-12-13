@@ -1,0 +1,404 @@
+---
+pagetitle: "Fuel Economy and Vehicle Origin | Auto MPG, 1970–1982"
+output:
+  html_document:
+    fig_retina: 2
+  pdf_document: default
+geometry: "left=1in,right=1in,top=0.95in,bottom=0.88in,headheight=14pt"
+header-includes:
+  - |
+    ```{=latex}
+    \usepackage{float,caption,fancyhdr,titlesec}
+    \floatplacement{figure}{H}
+    \definecolor{ink}{HTML}{173449}
+    \definecolor{teal}{HTML}{086C6B}
+    \definecolor{slate}{HTML}{445F70}
+    \AtBeginDocument{\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal}}
+    \pagestyle{fancy}
+    \fancyhf{}
+    \fancyhead[L]{\sffamily\footnotesize\color{teal}\textbf{STAT GU4205/GR5205}\quad FALL 2026}
+    \fancyhead[R]{\sffamily\footnotesize\color{slate}LINEAR REGRESSION MODELS}
+    \fancyfoot[L]{\sffamily\footnotesize\color{slate}Fuel economy and vehicle origin}
+    \fancyfoot[R]{\sffamily\small\color{teal}\thepage}
+    \renewcommand{\headrulewidth}{0.5pt}
+    \titleformat{\section}{\color{ink}\rmfamily\bfseries\fontsize{23}{26}\selectfont}{}{0pt}{}
+    \titleformat{\subsection}{\color{ink}\sffamily\bfseries\Large}{}{0pt}{}
+    \titleformat{\subsubsection}{\color{teal}\sffamily\bfseries\large}{}{0pt}{}
+    \titleformat{\paragraph}[block]{\color{teal}\sffamily\bfseries\normalsize}{}{0pt}{}
+    \titlespacing*{\section}{0pt}{0pt}{6pt}
+    \titlespacing*{\subsection}{0pt}{10pt}{4pt}
+    \titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+    \titlespacing*{\paragraph}{0pt}{6pt}{2pt}
+    \captionsetup{font={small,sf},labelfont={bf,color=teal},labelsep=period,justification=raggedright,singlelinecheck=false}
+    \setlength{\intextsep}{9pt}
+    \renewcommand{\arraystretch}{1.06}
+    \linespread{1.05}
+    ```
+---
+
+```{=html}
+<style>
+.main-container { max-width: 880px !important; padding: 2.5rem 5% 5rem; }
+body { color: #223340; font: 18px/1.6 Georgia,serif; }
+h1,h2 { color:#173449; font-weight:700; }
+h1:before {content:"STAT GU4205/GR5205   ·   FALL 2026"; display:block; font: bold 13px Arial,sans-serif; letter-spacing:.1em; color:#086c6b; margin-bottom:1.3em;}
+h1 { font-size:2.05em; margin-bottom:.4em; }
+h2 { border-top:1px solid #acc6cc; margin:1.4em 0 .6em; padding-top:.65em; font: bold 1.38em/1.25 Arial,sans-serif; }
+h3,h4 { font:bold 1.1em/1.3 Arial,sans-serif; color:#086c6b; }
+h4 {font-size:1em;}
+a {color:#086c6b;}
+table,.caption,caption {font: 15px/1.45 Arial,sans-serif;}
+caption,.caption {color:#344f60; margin:.5rem 0 1.5rem;}
+th {background:#e9f3f3; color:#173449;}
+blockquote {background:#f2f7f7; border-color:#086c6b; font-size:.96em;}
+.figure img {width:100%;}
+@media(max-width:680px){ body{font-size:16px} table{display:block;overflow-x:auto;} }
+</style>
+```
+
+```{r report-setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+invisible(knitr::knit_child("coding.Rmd", quiet = TRUE,
+                           options = list(include = FALSE, fig.keep = "none")))
+```
+
+# Fuel Economy and Vehicle Origin
+
+*Evidence from the 1970–1982 Auto MPG data*  
+Qingyang Wang (qw2468), Jingyi Zuo (jz4159), Jiayi Gao (jg5217),  
+Xinyuan Wang (xw3202) and Yu Wu (yw4900)
+
+### Abstract
+
+> **Background.** Cars from Japan averaged `r sprintf("%.2f", raw_gaps[japan_usa])` more
+> miles per gallon (MPG) than U.S. cars in our training sample. How much of that
+> difference remains when we compare vehicles of similar weight, horsepower and model year?
+>
+> **Methods.** We fitted regressions to `r nrow(train)` cars from 1970–1979.
+> One estimated adjusted differences in MPG by origin. A second predicted
+> fuel economy for `r nrow(test)` vehicles from later model years.
+>
+> **Results.** The adjusted Japan–U.S. difference was `r sprintf("%.2f", differences[japan_usa])` MPG.
+> Its simultaneous 95% interval included zero. Weight had the strongest
+> association with fuel economy in the predictive model. Root mean squared error (RMSE)
+> rose from `r sprintf("%.2f", cv_rmse[final_candidate])` MPG in cross-validation to
+> `r sprintf("%.2f", test_rmse)` MPG on later cars.
+>
+> **Conclusion.** Much of the apparent gap by origin reflects differences
+> in the cars being compared. Predicting fuel economy across model years
+> proved harder than predicting it within the training period.
+
+## I. Introduction
+
+Suppose two cars have similar horsepower, weigh about the same and
+were built in the same year. Does knowing where they came from help
+predict how far they can travel on a gallon of fuel? Group averages
+offer an incomplete answer. The Japanese
+cars in our training sample weighed about `r format(round(weight_gap), big.mark = ",")`
+pounds less, on average, than the U.S. cars.
+
+```{r show-mpg-weight, fig.cap="Larger points denote more horsepower. The solid curve traces the local trend.", fig.width=8, fig.height=3.4}
+plot_weight
+```
+
+The steepest part of the curve lies among the lightest vehicles. If a
+500-pound difference matters more at 2,500 pounds than at 3,500, a single
+slope will obscure that distinction. We return to these two comparisons
+in Section IV.
+
+\newpage
+
+## II. Data Collection and Data Description
+
+### Sample and measurements
+
+We obtained the [Auto MPG dataset](https://doi.org/10.24432/C5859H)
+from the UCI Machine Learning Repository (Quinlan, 1993, CC BY 4.0).
+Each of the `r nrow(mpg_raw)` records describes a vehicle. The outcome is
+fuel economy in miles per gallon. The seven candidate predictors are
+weight, horsepower, displacement, cylinder count, acceleration, model
+year and origin. We used vehicle names only to identify unusual cases.
+
+Horsepower was missing for `r sum(is.na(mpg_raw$horsepower))` cars.
+We excluded these records so every candidate model used the same sample.
+This leaves `r nrow(mpg_clean)` complete records. If the excluded vehicles
+differ systematically from those retained, the estimates may reflect
+that difference.
+
+```{r show-origin-summary-table}
+table_origin
+```
+
+### Which cars can we compare?
+
+The sample contains many more U.S. cars than Japanese or European cars.
+The groups also cover different ranges of weight. The heaviest Japanese
+car weighed `r format(upper_japan, big.mark = ",")` pounds.
+Of the `r summary_by_origin["USA","N"]` U.S. cars,
+`r above_japan` exceeded that weight.
+
+```{r show-weight-overlap, fig.width=8, fig.height=2.6, fig.cap="Each dot represents one training vehicle. The dashed line marks the heaviest Japanese car."}
+plot_overlap
+```
+
+The data support comparisons across all three origins most directly
+among lighter vehicles. At higher weights, the adjusted comparison
+depends more heavily on the assumption that the groups share a common
+weight slope.
+
+### A test across time
+
+We used the `r nrow(train)` cars from 1970–1979 for exploration, model
+selection and estimation. The remaining `r nrow(test)` cars from 1980–1982
+form the test sample. A random split would let observations from the same
+year enter both samples. The chronological split asks a more demanding
+question about what a model built through 1979 could predict afterward.
+
+\newpage
+
+## III. Statistical Model
+
+### Two purposes for regression
+
+As Schneider, Hommel and Blettner (2010) explain, a regression coefficient
+describes a relationship conditional on the other variables in the model.
+For our comparison of origins we hold weight, horsepower and model year fixed. We specified those controls in advance
+and retained them throughout the comparison. An automatic selection
+procedure could discard horsepower and thereby change the question.
+
+For prediction, we allowed the data to guide both the choice of predictors
+and the shape of the fitted relationship. The selected model uses the
+natural logarithm of MPG. Let $w$ denote weight in pounds, $y$ the four-digit
+model year, and $D_E$ and $D_J$ indicators for Europe and Japan. Both
+indicators equal zero for U.S. cars.
+
+$$
+\log(\mathrm{MPG}) = \beta_0 + \beta_1 w + \beta_2 y +
+\beta_3 D_E + \beta_4 D_J +
+\beta_5 \left(\frac{w-3000}{1000}\right)^2 + \varepsilon.
+$$
+
+We fitted this equation by ordinary least squares. Centering weight at
+3,000 pounds makes its linear coefficient the slope at that weight.
+The quadratic term allows the slope to change with weight. All three
+origins share the same curve on the log scale.
+
+```{r show-model-summary-table}
+table_model
+```
+
+The model explains `r sprintf("%.1f", 100 * final_summary$r.squared)`% of the training
+variation in log MPG (adjusted $R^2=`r round(final_summary$adj.r.squared, 3)`$).
+The residual standard error is `r round(final_summary$sigma, 4)` on
+`r df.residual(final_model)` degrees of freedom. The overall test rejects
+the hypothesis that all five slope coefficients are zero
+($F(`r overall_f[2]`,`r overall_f[3]`)=`r round(overall_f[1], 2)`$, $p<0.001$).
+Selection and estimation used the same records, so we treat these tests
+as exploratory.
+
+## IV. Research Questions
+
+### 1. Which characteristics are most strongly associated with MPG?
+
+Among the retained predictors, weight accounts for the largest share of variation after adjustment.
+Together, its two terms explain `r sprintf("%.1f", 100 * partial_r2["Weight"])`%
+of the variation left after fitting year and origin alone. The corresponding
+partial $R^2$ values are `r sprintf("%.3f", partial_r2["Model year"])` for
+model year and `r sprintf("%.3f", partial_r2["Origin"])` for origin.
+Each partial $R^2$ uses a different baseline, so the values do not add up to the overall $R^2$.
+
+Consider two comparisons within the same year and origin. From 2,500 to
+3,000 pounds, the fitted geometric mean MPG falls by
+`r sprintf("%.1f", weight_drop_pct)`%. From 3,500 to 4,000 pounds, it falls by
+`r sprintf("%.1f", heavy_drop)`%. The weight difference is identical, yet the
+first decline is larger. At a fixed weight and origin, each additional
+model year corresponds to `r sprintf("%.1f", 100 * expm1(coef(final_model)["model_year"]))`%
+higher fitted geometric mean MPG.
+
+\newpage
+
+### 2. Does fuel economy differ by origin after adjustment?
+
+The unadjusted comparison describes the cars that each group contributed
+to the sample. To estimate the difference for otherwise comparable cars,
+we fitted a linear regression of MPG on weight, horsepower and model year,
+then added the two origin indicators. Keeping MPG in its original units
+makes each contrast a difference in miles per gallon.
+
+The partial F test asks whether the two origin coefficients could both
+be zero. The result provides modest evidence against that joint hypothesis
+($F(`r origin_test$Df[2]`,`r origin_test$Res.Df[2]`) =
+`r sprintf("%.2f", origin_test$F[2])`$, $p=`r sprintf("%.4f", origin_p)`$).
+To determine which groups might differ, we considered all three pairs
+with a [Tukey adjustment](https://github.com/rvlenth/emmeans/blob/master/R/summary.R).
+
+```{r show-comparison-table}
+table_contrasts
+```
+
+For Japan and the United States, the raw difference of `r sprintf("%.2f", raw_gaps[japan_usa])`
+MPG falls to `r sprintf("%.2f", differences[japan_usa])` MPG after adjustment.
+The interval extends from a slight U.S. advantage to a Japanese advantage
+of `r sprintf("%.2f", origin_comparisons[["95% upper"]][japan_usa])` MPG.
+It therefore leaves room for a difference that could matter to a buyer.
+
+The joint test and the three pairwise tests address different questions.
+The first considers all origin coefficients together. The second accounts
+for the possibility of finding a difference by chance when examining
+several pairs. All three intervals include zero, so we cannot identify
+a specific pair at the 5% level.
+
+### Discussion
+
+The estimated origin gap depends on how the model describes the cars.
+The prespecified comparison imposes a constant change in MPG per pound
+and holds horsepower fixed. The predictive model allows curvature, uses
+log MPG and omits horsepower. Origin contributes little to that model
+once weight and year are known. A small contribution to prediction is consistent with
+a modest estimated difference in MPG at fixed horsepower.
+
+Limited overlap in weight also matters. Estimating a common
+slope uses information from heavy U.S. cars for which the sample contains
+few counterparts from other origins. Other features, such as fuel type,
+may vary across groups as well. An observational comparison cannot tell
+us what changing a car's origin alone would do to its MPG.
+
+### Conclusion
+
+Weight was the most informative characteristic in the selected model.
+The evidence for an origin difference was less conclusive.
+In the sensitivity analysis in the appendix, removing a single car
+could move the overall origin test across the 5% threshold.
+The model also underestimated fuel economy for many later cars. Its test RMSE of
+`r sprintf("%.2f", test_rmse)` MPG offers a more useful guide to forecasting later
+vehicles than the high training $R^2$ alone.
+
+### References
+
+Quinlan, R. (1993). *Auto MPG* [Data set]. UCI Machine Learning Repository.
+[doi.org/10.24432/C5859H](https://doi.org/10.24432/C5859H)
+
+Schneider, A., Hommel, G., & Blettner, M. (2010). [Linear regression analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC2992018/).
+*Deutsches Ärzteblatt International, 107*(44), 776–782.
+
+\newpage
+
+## V. Appendix
+
+### a. Model Selection
+
+The full model included all seven predictors. Weight, displacement,
+cylinder count and horsepower describe related aspects of a car.
+Their variance inflation factors ranged from `r round(min(size_vif$VIF), 1)` to
+`r round(max(size_vif$VIF), 1)`. With this much overlap, a small coefficient
+for any one of them can reflect information already supplied by the others.
+
+Forward, backward and bidirectional searches using Akaike's information
+criterion (AIC) all retained weight, model year and origin. On the original
+MPG scale, AIC fell from `r round(AIC(model), 2)` to
+`r round(aic_summary$AIC[1], 2)`. Curvature in the full model’s residuals
+prompted us to test a quadratic weight term.
+
+```{r show-refinement-residuals, fig.cap="Adding a quadratic weight term reduces curvature. Logging MPG evens out the residual spread.", fig.width=9, fig.height=3.0}
+plot_residuals
+```
+
+#### Comparing predictions on a common scale
+
+All candidates used the same ten folds. For reduced models, we repeated
+AIC selection within each fitting fold. To estimate mean MPG, we multiplied
+each exponentiated log prediction by the average of the exponentiated
+residuals from that fold's fitting sample.
+
+```{r show-candidate-comparison}
+table_candidates
+```
+
+The full log model with quadratic weight and a weight-by-origin interaction
+had the lowest RMSE. The reduced log model with quadratic weight came within
+`r sprintf("%.3f", cv_rmse[final_candidate] - min(cv_rmse))` MPG of that minimum. Adding the interaction to this reduced model raised RMSE slightly,
+so we kept the common curve.
+
+\newpage
+
+### b. Diagnostics and Model Validation
+
+#### Residual patterns
+
+```{r show-diagnostics, fig.cap="Residual diagnostics for the log MPG model. Labels identify training cases.", fig.width=8, fig.height=4.9}
+plot_diagnostics(final_model)
+```
+
+The residual trend stays near zero and the spread is fairly even. Several
+points fall below the lower end of the Q–Q line. A normal error model
+may understate the chance of observing such large negative residuals.
+
+```{r show-VIF}
+table_vif
+```
+
+The largest adjusted generalized variance inflation factor (GVIF) is
+`r round(max(vif_values[, 3]), 2)`. The adjustment allows for the two
+degrees of freedom used to represent origin.
+
+#### Influential observations
+
+Cook's distance exceeded $4/n$ for `r sum(cook_flag)` vehicles and leverage
+exceeded $2p/n$ for `r sum(leverage_flag)`, where $p$ counts the fitted
+coefficients. Omitting case `r influence$Case[most_influential]`, the most
+influential vehicle by Cook's distance, changed fitted MPG by
+`r sprintf("%.2f", mean(mpg_change))` on average and at most
+`r sprintf("%.2f", max(mpg_change))` in absolute terms. We retained all vehicles.
+
+The origin test was more sensitive. Dropping one vehicle at a time gave
+$p$-values from `r sprintf("%.3f", min(origin_loo_p))` to
+`r sprintf("%.3f", max(origin_loo_p))`. In `r sum(origin_loo_p >= 0.05)` of
+`r length(origin_loo_p)` refits the result crossed the 5% threshold.
+This sensitivity limits the strength of the evidence for an origin difference.
+
+\newpage
+
+### Validation on the 1980–1982 vehicles
+
+We applied the fitted model to all `r nrow(test)` test vehicles without
+refitting. Test RMSE reached `r sprintf("%.2f", test_rmse)` MPG, compared with
+`r sprintf("%.2f", cv_rmse[final_candidate])` MPG in cross-validation.
+Predicting the training mean for every car gave an RMSE of
+`r sprintf("%.2f", baseline_rmse)` MPG. The regression thus improved on a simple
+benchmark, even though its accuracy declined on later vehicles.
+
+```{r show-validation-results}
+table_validation
+```
+
+```{r show-observed-vs-predicted, fig.width=8, fig.height=3.5, fig.cap="Points above the diagonal show where the model underestimated MPG."}
+plot_predictions
+```
+
+#### How large were the errors?
+
+On the original scale, the mean squared prediction error (MSPR) was
+`r sprintf("%.2f", test_mspr)` MPG$^2$. The mean absolute error (MAE) was
+`r sprintf("%.2f", test_mae)` MPG, and the mean absolute percentage error
+(MAPE) was `r sprintf("%.2f", test_mape)`%. To compare errors on the scale
+used for estimation, we calculated test MSPR again on log MPG. It was
+`r sprintf("%.5f", test_mspr_log)`, or
+`r sprintf("%.2f", test_mspr_log / train_mse_log)` times the training
+residual mean square of `r sprintf("%.5f", train_mse_log)` ($RSS/(n-p)$).
+
+#### Why the time split matters
+
+The largest average errors occurred in 1980, the year closest to the training
+period. The model underpredicted `r sum(cars_1980$error > 0)` of
+`r nrow(cars_1980)` vehicles that year, which accounted for
+`r sprintf("%.1f", 100 * share_1980)`% of total squared test error.
+The pattern suggests that distance from 1979 alone cannot explain the
+loss of accuracy.
+
+We exponentiated the endpoints of individual 95% prediction intervals
+on the log scale. Only `r sum(validation$covered)` of `r nrow(test)` vehicles
+fell inside them. Of the `r sum(!validation$covered)` misses,
+`r sum(validation$actual > validation$upper)` exceeded the upper limit.
+Random folds mix model years and give little warning of this systematic
+underprediction. The test years offer a more realistic check on forecasting,
+although three years from one dataset cannot establish accuracy in later decades.
