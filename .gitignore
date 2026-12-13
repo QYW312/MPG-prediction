@@ -53,3 +53,25 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+# R Markdown intermediate files
+*_files/
+*.tex
+*.log
+*.aux
+*.toc
+*.out
+*.knit.md
+
+# R temporary files
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# Private environment settings
+.Renviron
+.env
+
+# macOS
+.DS_Store

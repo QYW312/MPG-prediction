@@ -3,45 +3,87 @@ title: "Auto MPG Linear Regression Analysis"
 output:
   pdf_document:
     toc: true
+    toc_depth: 2
     number_sections: true
     latex_engine: xelatex
+    keep_tex: false
 header-includes:
   - \usepackage{float}
 ---
 
+
 # Setup and Data Preparation
 
 ```{r setup, include=FALSE}
-# 01. Setup and data preparation ----
+
+# Set the project root as the working directory
+project_root <- normalizePath("..")
+knitr::opts_knit$set(root.dir = project_root)
+
+# Global chunk settings ----
+
 if (!isTRUE(knitr::opts_knit$get("child"))) {
-  knitr::opts_chunk$set(echo = FALSE, results = "markup", fig.keep = "all",
-                        message = FALSE, warning = FALSE)
+  knitr::opts_chunk$set(
+    echo = FALSE,
+    results = "markup",
+    message = FALSE,
+    warning = FALSE,
+    fig.keep = "all",
+    fig.path = "../figures/",
+    fig.align = "center",
+    dev = "png",
+    dpi = 300
+  )
 }
+
 options(knitr.kable.NA = "")
 
-# Keep each PDF table and its caption together on one page.
-# If the remaining space is too small, the entire table moves to the next page.
-# Retain normal table rendering for HTML and other formats.
+# Table formatting ----
+
 report_table <- function(x, ...) {
   if (knitr::is_latex_output()) {
-    tab <- knitr::kable(x, ..., format = "latex", longtable = FALSE,
-                       table.envir = "table", position = "H")
-    # Explicit raw-LaTeX block: Pandoc must not interpret table commands as Markdown.
-    # Captions use "95 percent" to avoid version-dependent escaping of percent signs.
-    knitr::asis_output(paste0("\n\n```{=latex}\n",
-                              paste(as.character(tab), collapse = "\n"),
-                              "\n```\n\n"))
+    tab <- knitr::kable(
+      x, ...,
+      format = "latex",
+      longtable = FALSE,
+      table.envir = "table",
+      position = "H"
+    )
+
+    knitr::asis_output(paste0(
+      "\n\n```{=latex}\n",
+      paste(as.character(tab), collapse = "\n"),
+      "\n```\n\n"
+    ))
   } else {
     knitr::kable(x, ...)
   }
 }
+
+# Load packages ----
+
 library(ggplot2)
-origin_colors <- c(USA = "#315D86", Europe = "#B8572C", Japan = "#00796B")
+
+# Visualization settings ----
+
+origin_colors <- c(
+  USA = "#315D86",
+  Europe = "#B8572C",
+  Japan = "#00796B"
+)
+
 paper_theme <- theme_minimal(base_size = 11) +
-  theme(panel.grid.minor = element_blank(),
-        plot.title = element_text(face = "bold", size = 12, color = "#173449"),
-        strip.text = element_text(face = "bold", color = "#173449"))
+  theme(
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(
+      face = "bold", size = 12, color = "#173449"
+    ),
+    strip.text = element_text(
+      face = "bold", color = "#173449"
+    )
+  )
 ```
+
 
 ## Data Loading and Cleaning
 
