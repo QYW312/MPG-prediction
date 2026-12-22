@@ -8,8 +8,9 @@ Columbia University, Fall 2026
 1. Which vehicle characteristics are most strongly
    associated with fuel efficiency?
 
-2. Does vehicle origin affect MPG after controlling
-   for weight, horsepower, and model year?
+2. Is vehicle origin associated with MPG after adjusting for vehicle weight
+   and model year in the selected regression?
+3. How well does the selected model predict MPG for later model years?
 
 ## Dataset
 
@@ -30,17 +31,38 @@ UCI Auto MPG Dataset
 
 ## Project Structure
 
-- data/: Raw and processed data
-- analysis/: Statistical analysis
-- report/: Final report
-- [figures/](figures/): Visualizations. The PDF report uses the vector PDFs, and the HTML report uses the PNGs. Rendering either the analysis or the report regenerates both formats.
+- `data/` contains the raw Auto MPG data and the saved chronological splits.
+- `report new/neurips/` contains the final paper, its LaTeX source, and its figures.
+- `report new/reproduce.R` generates the analysis for the final paper.
+- `analysis/` contains the earlier exploratory notebook.
+- `deprecated/` contains archived Overleaf material and figures.
 
-## Requirements
+## Reproduce the final report
 
-- R
-- ggplot2
-- car
-- knitr
-- rmarkdown
-- Pandoc
-- LaTeX
+Run from the project root:
+
+```sh
+Rscript --vanilla "report new/reproduce.R"
+```
+
+The script reads `data/auto-mpg.data`, reconstructs the 1970–1979 training
+sample and the 1980–1982 test sample, and verifies any saved split files.
+If a split file is missing, the script writes it from the raw data. It
+refits the candidate and final models, recomputes the tables, and regenerates
+the figures and numerical LaTeX block for the final report.
+
+To also rebuild the PDF and the NeurIPS source ZIP, run:
+
+```sh
+Rscript --vanilla "report new/reproduce.R" --pdf
+```
+
+The final PDF is `report new/neurips/main.pdf`. The paper was reproduced
+with R 4.4.1, `ggplot2` 3.5.1, `car` 3.1-3, and `multcomp` 1.4-28.
+The `--pdf` option also uses `latexmk`, `pdflatex`, and `zip`.
+
+## Compile on Overleaf
+
+For the project linked to this repository, use the root `main.tex` as
+the main document and select pdfLaTeX. The standalone NeurIPS source ZIP
+can also be opened as an Overleaf project.

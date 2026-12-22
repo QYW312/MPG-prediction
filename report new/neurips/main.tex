@@ -1,0 +1,801 @@
+% Compile from this directory with: latexmk -pdf main.tex
+% ../reproduce.R regenerates the results block and figures.
+% The official style and all vector figures are included with this source.
+\documentclass{article}
+\usepackage[preprint]{neurips_2026}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\ttdefault}{lmtt}
+\graphicspath{{figures/}{report new/neurips/figures/}}
+\hypersetup{
+  pdftitle={Vehicle Weight, Origin, and Fuel Economy},
+  pdfauthor={Jingyi Zuo, Jiayi Gao, Qingyang Wang, Xinyuan Wang, Yu Wu}
+}
+
+\title{Vehicle Weight, Origin, and Fuel Economy\\
+\large Regression and Temporal Validation on Auto MPG}
+\author{%
+  Jingyi Zuo (jz4159)\quad Jiayi Gao (jg5217)\quad Qingyang Wang (qw2468)\\
+  Xinyuan Wang (xw3202)\quad Yu Wu (yw4900)\\
+  STAT GR5205, Columbia University}
+
+%% BEGIN GENERATED RESULTS
+\newcommand{\NumRaw}{398}
+\newcommand{\NumMissing}{6}
+\newcommand{\NumClean}{392}
+\newcommand{\NumTrain}{307}
+\newcommand{\NumTest}{85}
+\newcommand{\AllOrigins}{245, 68, 79}
+\newcommand{\SummaryRows}{MPG & 21.08 & 6.48 & 20.00 & 9.00 & 43.10 \\
+Cylinders & 5.79 & 1.75 & 6.00 & 3.00 & 8.00 \\
+Displacement (in$^3$) & 213.05 & 108.67 & 200.00 & 68.00 & 455.00 \\
+Horsepower (hp) & 111.23 & 40.09 & 100.00 & 46.00 & 230.00 \\
+Weight (lb) & 3118.63 & 881.50 & 3070.00 & 1613.00 & 5140.00 \\
+Acceleration (s) & 15.25 & 2.76 & 15.00 & 8.00 & 24.80 \\
+Model year & 1974.58 & 2.84 & 1975 & 1970 & 1979 \\}
+\newcommand{\OriginRows}{USA & 207 & 67.43\% & 18.49 & 5.35 & 3500.74 & 125.04 \\
+Europe & 55 & 17.92\% & 25.65 & 5.10 & 2427.07 & 83.42 \\
+Japan & 45 & 14.66\% & 27.46 & 5.17 & 2206.18 & 81.69 \\}
+\newcommand{\MeanTrain}{21.08}
+\newcommand{\NumTrainUsa}{207}
+\newcommand{\HighestWeightJapan}{2,930}
+\newcommand{\UsAboveJapan}{155}
+\newcommand{\CorMpgWeight}{-0.87}
+\newcommand{\CorMpgHp}{-0.79}
+\newcommand{\CorMpgYear}{0.34}
+\newcommand{\CorDispCyl}{0.95}
+\newcommand{\CorDispWeight}{0.93}
+\newcommand{\FullAic}{1509.83}
+\newcommand{\ReducedAic}{1506.24}
+\newcommand{\FullVifs}{9.81, 10.84, 11.02, 23.30}
+\newcommand{\CandidateRows}{MPG & Full linear & 2.839 & $1509.83$ \\
+ & Reduced linear & 2.867 & $1506.24$ \\
+ & Full with log weight & 2.533 & $1440.94$ \\
+ & Full with log horsepower & 2.689 & $1481.02$ \\
+ & Full with quadratic weight & 2.399 & $1408.26$ \\
+ & Reduced with quadratic weight & 2.388 & $1406.69$ \\
+\addlinespace
+Log MPG & Full linear & 2.496 & $-463.78$ \\
+ & Full with quadratic weight & 2.324 & $-500.46$ \\
+ & \textbf{Reduced with quadratic weight (selected)} & \textbf{2.331} & $-490.21$ \\
+ & Full with quadratic weight and interaction & 2.321 & $-500.02$ \\
+ & Reduced with quadratic weight and interaction & 2.336 & $-489.11$ \\}
+\newcommand{\MinCv}{2.321}
+\newcommand{\ChosenCv}{2.331}
+\newcommand{\CvGap}{0.010}
+\newcommand{\ReducedInteractionCv}{2.336}
+\newcommand{\MinCvSlopes}{11}
+\newcommand{\ChosenSlopes}{5}
+\newcommand{\CoefRows}{Intercept & $-51.65$ & $4.383$ & -11.78 & $<0.001$ \\
+Weight (lb) & $-0.0003264$ & $1.073\times10^{-5}$ & -30.43 & $<0.001$ \\
+Model year & $0.02817$ & $0.002219$ & 12.70 & $<0.001$ \\
+Europe vs. USA & $0.01266$ & $0.01931$ & 0.66 & 0.513 \\
+Japan vs. USA & $-0.007726$ & $0.02211$ & -0.35 & 0.727 \\
+Centered weight squared & $0.05551$ & $0.009126$ & 6.08 & $<0.001$ \\}
+\newcommand{\FinalRtwo}{0.8793}
+\newcommand{\FinalAdjRtwo}{0.8773}
+\newcommand{\FinalSigma}{0.1075}
+\newcommand{\FinalF}{438.6}
+\newcommand{\FinalNumDf}{5}
+\newcommand{\FinalDenDf}{301}
+\newcommand{\FinalRank}{6}
+\newcommand{\FinalP}{$7.269\times10^{-136}$}
+\newcommand{\WeightDrop}{16.2\%}
+\newcommand{\HeavyDrop}{11.4\%}
+\newcommand{\YearGain}{2.9\%}
+\newcommand{\BlockRows}{Weight & 2 & 15.8676 & 12.3891 & 0.781 & 536.03 & $<0.001$ \\
+Model year & 1 & 5.3419 & 1.8635 & 0.349 & 161.25 & $<0.001$ \\
+Origin & 2 & 3.4894 & 0.0109 & 0.003 & 0.47 & 0.623 \\}
+\newcommand{\FullRss}{3.4785}
+\newcommand{\ReducedOriginDf}{303}
+\newcommand{\OriginF}{0.474}
+\newcommand{\OriginP}{0.623}
+\newcommand{\WeightPartialRtwo}{0.781}
+\newcommand{\WeightRtwo}{78.1\%}
+\newcommand{\YearRtwo}{34.9\%}
+\newcommand{\OriginRtwo}{0.3\%}
+\newcommand{\RawEuropeUsa}{7.16}
+\newcommand{\RawJapanUsa}{8.98}
+\newcommand{\TukeyRows}{Europe - USA & 7.16 & 1.27\% & [-3.22, 5.98] & 0.789 \\
+Japan - USA & 8.98 & -0.77\% & [-5.80, 4.53] & 0.935 \\
+Japan - Europe & 1.82 & -2.02\% & [-6.94, 3.16] & 0.620 \\}
+\newcommand{\VifRows}{Weight & 2.37 & 1 & 1.54 \\
+Model year & 1.05 & 1 & 1.03 \\
+Origin & 1.82 & 2 & 1.16 \\
+Centered weight squared & 1.50 & 1 & 1.23 \\}
+\newcommand{\MaxAdjVif}{1.54}
+\newcommand{\NumCook}{18}
+\newcommand{\NumLeverage}{11}
+\newcommand{\MostCase}{112}
+\newcommand{\MostVehicle}{maxda rx3}
+\newcommand{\MostCook}{0.052}
+\newcommand{\MeanInfluence}{0.05}
+\newcommand{\MaxInfluence}{0.32}
+\newcommand{\MinLooP}{0.469}
+\newcommand{\MaxLooP}{0.786}
+\newcommand{\LooRejects}{0}
+\newcommand{\TestRmse}{4.88}
+\newcommand{\TestBias}{2.17}
+\newcommand{\BaselineRmse}{12.44}
+\newcommand{\TestMsprLog}{0.02432}
+\newcommand{\TrainMseLog}{0.01156}
+\newcommand{\MseRatio}{2.10}
+\newcommand{\NumUnderEighty}{23}
+\newcommand{\NumEighty}{27}
+\newcommand{\EightySse}{63.6\%}
+\newcommand{\EightyBigSse}{49.8\%}
+\newcommand{\EightyBias}{4.58}
+\newcommand{\OverallCoverage}{81.2\%}
+\newcommand{\EightyCoverage}{59.3\%}
+\newcommand{\NumMissedEighty}{11}
+\newcommand{\NumAboveEighty}{10}
+\newcommand{\NumCovered}{69}
+\newcommand{\NumMissed}{16}
+\newcommand{\NumAbove}{15}
+\newcommand{\ValidationRows}{1980 & 27 & 4.58 & 47.62 & 6.90 & 5.66 & 15.85\% \\
+1981 & 28 & 0.83 & 9.86 & 3.14 & 2.37 & 8.31\% \\
+1982 & 30 & 1.24 & 15.35 & 3.92 & 2.74 & 8.24\% \\
+Overall & 85 & 2.17 & 23.79 & 4.88 & 3.55 & 10.68\% \\}
+\newcommand{\CoverageRows}{1980 & 27 & 16 & 1 & 10 & 59.3\% \\
+1981 & 28 & 25 & 0 & 3 & 89.3\% \\
+1982 & 30 & 28 & 0 & 2 & 93.3\% \\
+Overall & 85 & 69 & 1 & 15 & 81.2\% \\}
+%% END GENERATED RESULTS
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study city-cycle fuel economy in miles per gallon (MPG) and evaluate
+predictions for later model years. We fit a log-MPG regression with
+quadratic weight, model year, and origin to \NumTrain{} vehicles from
+1970--1979.
+Weight has the largest partial \(R^2\) (\WeightPartialRtwo). After adjustment for weight
+and year, the joint test for origin yields \(p=\OriginP\). Ten-fold
+cross-validation of the selected modeling procedure gives a root mean
+squared error (RMSE) of \ChosenCv{} MPG, with AIC selection repeated
+within each fitting fold. On \NumTest{} vehicles from 1980--1982, RMSE
+rises to \TestRmse{} MPG and
+nominal 95\% prediction intervals cover \NumCovered{} observations
+(\OverallCoverage). The 1980 cohort accounts for \EightySse{} of the total
+squared test error.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+European and Japanese vehicles in Auto MPG have higher average fuel economy
+than U.S.\ vehicles and tend to weigh less. A comparison of group means
+therefore combines differences in the kinds of vehicles represented with
+any remaining association between origin and fuel economy at a given
+weight and model year. We use regression to estimate that adjusted
+association and to assess the contribution of each retained predictor.
+
+We compare regression specifications using random folds within
+1970--1979 and reserve 1980--1982 for out-of-sample evaluation. The
+chronological split shows how well point predictions and prediction
+intervals hold up beyond the training period.
+
+\section{Data and exploratory patterns}
+\label{sec:data}
+
+The UCI Auto MPG dataset contains \NumRaw{} records of city-cycle fuel
+economy from model years 1970--1982 \citep{quinlan1993}. The recorded
+predictors are cylinder count, displacement, horsepower, weight,
+acceleration time, model year, and region of origin. We retain vehicle names
+as labels and use the United States as the reference level for origin.
+
+To compare candidate models on the same records, we exclude the
+\NumMissing{} vehicles with missing horsepower. The resulting \NumClean{}
+records include \AllOrigins{} vehicles from the United States, Europe,
+and Japan, respectively. We use the \NumTrain{} vehicles from 1970--1979
+for exploration, selection, and estimation. The \NumTest{} vehicles from
+1980--1982 form the test sample.
+
+The descriptive summaries use the training years so that the patterns
+highlighted during model development come from the same records used
+for fitting. Table~\ref{tab:descriptive} describes the range of these
+records. The horsepower restriction gives the full and reduced
+regressions a common basis for comparison. It also defines the
+complete-case sample to which the reported estimates apply.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Descriptive statistics for the \NumTrain{} vehicles from 1970--1979.}
+  \label{tab:descriptive}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Variable & Mean & SD & Median & Minimum & Maximum \\
+    \midrule
+    \SummaryRows
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Fuel economy and vehicle characteristics by origin in the
+  \NumTrain{} training records from 1970--1979.}
+  \label{tab:origins}
+  \small
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    Origin & \(n\) & Share & Mean MPG & MPG SD & Mean weight (lb) & Mean power (hp) \\
+    \midrule
+    \OriginRows
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{weight-mpg.pdf}\\[4pt]
+  \includegraphics[width=\linewidth]{weight-overlap.pdf}
+  \caption{Fuel economy and vehicle weight in the training sample. The
+  upper panel compares a pooled LOESS smooth (solid) with a linear fit
+  (dashed). The lower panel shows weight by origin. The dashed line marks
+  the maximum weight among Japanese training vehicles, \HighestWeightJapan{} lb.}
+  \label{fig:weight}
+\end{figure}
+
+In the training data, the mean MPG for Europe and Japan exceeds the
+U.S.\ mean by \RawEuropeUsa{} and \RawJapanUsa{} MPG, respectively (Table~\ref{tab:origins}).
+Weight distributions also differ across the groups. Of the \NumTrainUsa{} U.S.\
+vehicles, \UsAboveJapan{} weigh more than the heaviest Japanese vehicle
+(Figure~\ref{fig:weight}). The limited overlap makes it difficult to
+estimate whether the Japan--U.S.\ difference changes at higher weights.
+Across all origins, the MPG--weight curve flattens among heavier vehicles,
+which motivates allowing the weight slope to vary with weight.
+
+The training correlations of MPG with weight, horsepower, and model year
+are \(\CorMpgWeight\), \(\CorMpgHp\), and \(\CorMpgYear\), respectively.
+Displacement is also closely related to cylinder count
+(\(r=\CorDispCyl\)) and weight (\(r=\CorDispWeight\)). These correlations
+motivate examining collinearity before interpreting individual coefficients
+in the full model. Figure~\ref{fig:corr} gives the full correlation matrix.
+Because the engine and weight measures vary together, their marginal
+correlations with MPG can reflect some of the same differences across
+vehicles. The regression compares their contributions conditional on the
+other predictors in the fitted model.
+
+Year also merits separate treatment. Figure~\ref{fig:training-year}
+shows means for the vehicles observed in each year and origin group.
+Changes in these means can reflect both differences between model years
+and changes in the types of vehicles represented. The year coefficient
+in the regression describes a change across model years at the same
+weight and origin.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.74\linewidth]{training-by-year.pdf}
+  \caption{Mean MPG by origin and model year in the training period.
+  Each point describes the vehicles observed in that group and year.}
+  \label{fig:training-year}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.74\linewidth]{correlations.pdf}
+  \caption{Pearson correlations among the quantitative training variables.}
+  \label{fig:corr}
+\end{figure}
+
+\clearpage
+\section{Regression and model selection}
+\label{sec:methods}
+
+\subsection{Candidate specifications and cross-validation}
+
+We begin with an additive least-squares regression of MPG on all seven
+predictors, with two indicators for origin. The residual plot shows
+curvature and increasing spread at higher fitted MPG
+(Figure~\ref{fig:original-diagnostics}). The variance inflation factors
+for horsepower, weight, cylinders, and displacement are \FullVifs{},
+respectively. On the MPG scale, forward, backward, and bidirectional
+searches using Akaike's information criterion (AIC) all select weight,
+model year, and origin \citep{akaike1974}. The reduction lowers AIC from
+\FullAic{} to \ReducedAic{}. We use this reduced fit as the starting
+point for evaluating alternative response scales and weight terms.
+
+We compare the full and reduced specifications on the original and
+logarithmic response scales. The candidate set includes log
+transformations of weight or horsepower, a quadratic weight term, and
+a linear weight-by-origin interaction. The interaction allows the
+linear weight coefficient to vary by origin while keeping the quadratic
+coefficient common. The residual comparisons in Figure~\ref{fig:refinement}
+show less curvature with a quadratic weight term and more even spread
+in the log-MPG fit. Figure~\ref{fig:spread} compares residual spread
+for the two full models. These plots motivate the candidate
+specifications. The predictive comparison uses errors on held-out folds.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{full-model-diagnostics.pdf}
+  \caption{Residual-versus-fitted, normal Q--Q, scale-location, and leverage
+  plots for the full regression on MPG. Labels identify rows of the
+  original data.}
+  \label{fig:original-diagnostics}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{response-spread.pdf}
+  \caption{Scale-location plots for the full regressions on MPG and log MPG.
+  The vertical axis is the square root of the absolute standardized
+  residual.}
+  \label{fig:spread}
+\end{figure}
+
+Each candidate is evaluated on the same ten randomly formed folds.
+For a reduced candidate, bidirectional AIC selection starts from the
+intercept and runs on the original MPG scale using only the fitting
+portion of each fold. We then apply the candidate's transformation or
+additional terms to the selected set, retaining linear weight when
+adding its square. As a result, the reported score for a reduced
+candidate describes a procedure that can select different terms
+from fold to fold. These scores compare procedures within the
+development period.
+
+\subsection{Prediction on the MPG scale}
+
+All prediction errors are evaluated in MPG so that candidates can be
+compared on a common scale. Let \(Y_i\) denote observed MPG and
+\(\widehat\eta(x_i)\) the fitted value from a log-MPG model at covariates
+\(x_i\). We use Duan's smearing estimator \citep{duan1983} to obtain a
+prediction for mean MPG.
+\begin{equation}
+  \widehat Y_i = \widehat S \exp\{\widehat\eta(x_i)\},\qquad
+  \widehat S = \frac{1}{|\mathcal T|}
+    \sum_{j\in\mathcal T}\exp\{\log Y_j-\widehat\eta(x_j)\},
+  \label{eq:smearing}
+\end{equation}
+where \(\mathcal T\) is the fitting sample. A single smearing factor
+approximates the change of scale when the distribution of log errors
+varies little across covariate values. We estimate it separately on
+the fitting portion of each fold. The cross-validation RMSE is the
+square root of the mean of the \NumTrain{} out-of-fold squared errors.
+Pooling squared errors before taking the square root gives every
+vehicle equal weight. The reported AIC values summarize
+fits on the full training sample at a given response scale.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Ten-fold cross-validation error in MPG and AIC by response
+  scale. AIC is computed on the full training sample and compared within
+  each response scale. Bold identifies the selected candidate.}
+  \label{tab:candidates}
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Response & Specification & CV RMSE (MPG) & AIC \\
+    \midrule
+    \CandidateRows
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{candidate-residuals.pdf}
+  \caption{Standardized residuals against fitted values for three candidates.
+  The horizontal axes use the response scale of each fit. Solid curves are
+  LOESS smooths.}
+  \label{fig:refinement}
+\end{figure}
+
+\subsection{Selected specification}
+
+The full log-MPG model with quadratic weight and a weight-by-origin
+interaction has the lowest cross-validation RMSE (\MinCv{} MPG,
+Table~\ref{tab:candidates}). The reduced quadratic log-MPG model comes
+within \CvGap{} MPG of that result and uses \ChosenSlopes{} slope coefficients in
+the full training fit, compared with \MinCvSlopes{} for the lowest-error
+candidate. Adding an interaction to the reduced procedure raises its
+RMSE to \ReducedInteractionCv{} MPG, while the lowest AIC on the log scale
+belongs to the full quadratic log-MPG model. AIC and cross-validation
+rank the candidates using different criteria. We emphasize the errors
+in MPG because our prediction target is fuel economy on its original
+scale. With such a small observed RMSE difference, the common weight
+curve provides a simpler summary that places fewer demands on the
+limited weight overlap between origin groups.
+
+Let \(w_i\) be weight in pounds, \(y_i\) the four-digit model year, and
+\(D_{E,i}\) and \(D_{J,i}\) indicators for Europe and Japan. The final
+regression fitted to all \NumTrain{} training vehicles is
+\begin{equation}
+  \log Y_i=\beta_0+\beta_1 w_i+\beta_2 y_i+
+  \gamma_E D_{E,i}+\gamma_J D_{J,i}
+  +\beta_3\left(\frac{w_i-3000}{1000}\right)^2+\varepsilon_i .
+  \label{eq:model}
+\end{equation}
+Centering the quadratic term at 3,000 lb makes \(\beta_1\) the fitted
+log-MPG slope per pound at that weight. The coefficient \(\beta_2\)
+corresponds to a one-year difference in model year. The origin
+coefficients compare vehicles at the same weight and model year. The
+model allows the weight slope to change with weight while keeping
+the multiplicative origin contrasts constant across weight and year.
+
+\section{Weight, model year, and adjusted origin contrasts}
+\label{sec:inference}
+
+On the log-MPG scale, the selected model has a training \(R^2\) of
+\FinalRtwo{}, an adjusted \(R^2\) of \FinalAdjRtwo{}, and a residual standard
+error of \FinalSigma{} on \FinalDenDf{} degrees of freedom. The overall
+comparison with an intercept-only regression gives
+\(F(\FinalNumDf,\FinalDenDf)=\FinalF\) and a \(p\)-value of \FinalP.
+The coefficient estimates appear in Table~\ref{tab:coef}. Because model
+selection and inference use the same training observations, the reported
+intervals and \(p\)-values are interpreted as exploratory.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Coefficients of the selected log-MPG regression in
+  Equation~\eqref{eq:model}. Standard errors are conventional OLS estimates.}
+  \label{tab:coef}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Term & Estimate & SE & \(t\) & \(p\) \\
+    \midrule
+    \CoefRows
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Conditional contributions of weight and year}
+
+We assess each predictor block by comparing the selected model with
+a nested model that omits that block. For a block with \(q\) coefficients,
+let \(\mathrm{RSS}_{R}\) and \(\mathrm{RSS}_{F}\) denote the residual sums
+of squares in the reduced and selected models. The partial \(R^2\) and
+\(F\) statistic are
+\begin{equation}
+  R^2_{\mathrm{partial}}=\frac{\mathrm{RSS}_{R}-\mathrm{RSS}_{F}}{\mathrm{RSS}_{R}},
+  \qquad
+  F=\frac{(\mathrm{RSS}_{R}-\mathrm{RSS}_{F})/q}{\mathrm{RSS}_{F}/\FinalDenDf}.
+  \label{eq:partial}
+\end{equation}
+We omit the linear and quadratic weight terms together to test the
+contribution of weight. That block accounts for \WeightRtwo{} of the
+variation in log MPG remaining after adjustment for model year and origin.
+Model year accounts for \YearRtwo{} of the variation remaining after
+adjustment for weight and origin (Table~\ref{tab:partial}). Each
+percentage uses the residual variation from its own reduced model.
+The values therefore quantify separate conditional comparisons.
+For weight, the comparison concerns the contribution of the entire
+fitted curve, since its linear and quadratic terms enter the model
+jointly.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Partial \(F\) tests and partial \(R^2\) in the selected log-MPG
+  model. Its residual sum of squares is \FullRss{} on \FinalDenDf{} degrees
+  of freedom.}
+  \label{tab:partial}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    Block omitted & \(q\) & Reduced RSS & \(\Delta\)RSS & Partial \(R^2\) & \(F\) & \(p\) \\
+    \midrule
+    \BlockRows
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The weight curve implies a larger proportional decrease at lower
+weights. At the same model year and origin, fitted MPG falls by
+\WeightDrop{} from 2,500 to 3,000 lb and by \HeavyDrop{} from 3,500 to
+4,000 lb. For vehicles of the same weight and origin, the model
+associates a one-year difference with \YearGain{} higher fitted MPG
+in the later year.
+
+\subsection{Adjusted origin contrasts}
+
+With weight and model year included, origin accounts for \OriginRtwo{}
+of the remaining variation in log MPG (Table~\ref{tab:partial}). Omitting
+both origin indicators leaves \ReducedOriginDf{} residual degrees of
+freedom. The joint test gives \(F(2,\FinalDenDf)=\OriginF\) and
+\(p=\OriginP\).
+
+For a pairwise contrast \(d\) on the fitted log scale, we report
+\(100[\exp(d)-1]\) as the percentage difference in fitted MPG at the
+same weight and model year. The common smearing factor cancels in
+the ratio. We use Tukey pairwise contrasts with a single-step
+multivariate \(t\) adjustment for inference across all three comparisons
+\citep{hothorn2008}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Origin contrasts in the training data. Raw differences are
+  in MPG. Adjusted differences are percentages at fixed weight and
+  model year. Intervals and \(p\)-values are adjusted across the three
+  comparisons.}
+  \label{tab:contrasts}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Contrast & Raw (MPG) & Adjusted change & 95\% interval (\%) & Adjusted \(p\) \\
+    \midrule
+    \TukeyRows
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The adjusted estimates are close to zero, and all three simultaneous
+intervals in Table~\ref{tab:contrasts} include zero. The joint test asks
+whether the two origin indicators add information as a group. The
+pairwise intervals indicate the range of differences compatible with
+the fit under the simultaneous adjustment. They still allow modest
+differences. Comparisons among heavier vehicles also depend more heavily
+on the shared weight curve because few vehicles from different origin
+groups occupy that part of the weight distribution.
+
+\subsection{Residual and influence diagnostics}
+
+The selected log-MPG model shows less curvature and a more even residual
+spread than the full linear model on the original MPG scale. Its
+normal Q--Q plot still departs from the reference line in the lower
+tail (Figure~\ref{fig:diagnostics}). That departure matters for
+prediction intervals, which rely on the tails of the assumed error
+distribution. Table~\ref{tab:vif} reports collinearity by fitted term.
+The largest adjusted generalized variance inflation factor is
+\MaxAdjVif{} for the linear weight term \citep{fox1992}. The adjustment
+allows terms with different degrees of freedom to be compared on the
+same scale.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{final-diagnostics.pdf}
+  \caption{Residual-versus-fitted, normal Q--Q, scale-location, and leverage
+  plots for the selected log-MPG regression. Labels identify rows of the
+  original data.}
+  \label{fig:diagnostics}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Variance inflation by term in the selected model.
+  For a single-coefficient term, the adjusted column equals the square
+  root of the conventional VIF.}
+  \label{tab:vif}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Term & GVIF & df & \(\mathrm{GVIF}^{1/(2\,\mathrm{df})}\) \\
+    \midrule
+    \VifRows
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Using \(4/n\) as the screening threshold for Cook's distance, \NumCook{}
+training records are flagged. A leverage threshold of \(2p/n\), with
+\(p=\FinalRank\) fitted coefficients, flags \NumLeverage{} records. The largest
+Cook's distance is \MostCook{} for case \MostCase{} (\emph{\MostVehicle}).
+Deleting this record changes fitted values on the MPG scale by an
+average absolute amount of \MeanInfluence{} MPG and a maximum of
+\MaxInfluence{} MPG. Across the single-record deletions, the joint origin
+test yields \(p\)-values from \MinLooP{} to \MaxLooP{}, with \LooRejects{}
+rejections at the 5\% level. The origin test therefore reaches the
+same decision after any one record is omitted. This check addresses
+sensitivity to individual training cases within the chosen regression.
+The origin contrasts still depend on the functional form and the
+weight ranges represented in the sample.
+
+\section{Prediction in later model years}
+\label{sec:test}
+
+\subsection{Point prediction and year-specific error}
+
+We use the coefficients and smearing factor estimated from the
+training data to predict MPG for the \NumTest{} vehicles from
+1980--1982. We define error as \(e_i=Y_i-\widehat Y_i\), so positive
+values indicate underprediction. Table~\ref{tab:test} reports mean
+error, mean squared prediction error (MSPR), its square root (RMSE),
+mean absolute error (MAE), and mean absolute percentage error (MAPE).
+MAPE expresses the absolute error as a percentage of observed MPG.
+Mean error retains the direction of each prediction error, so positive
+and negative errors can offset one another. MAE describes typical
+error magnitude, while RMSE gives large errors more weight.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Prediction error for the held-out vehicles. Mean error,
+  RMSE, and MAE are in MPG. MSPR is in squared MPG.}
+  \label{tab:test}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    Model year & \(n\) & Mean error & MSPR & RMSE & MAE & MAPE \\
+    \midrule
+    \ValidationRows
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Test RMSE is \TestRmse{} MPG, compared with \ChosenCv{} MPG in
+cross-validation within the development period. The regression is
+more accurate on the test sample than a baseline that predicts the
+training mean of \MeanTrain{} MPG for every vehicle (\BaselineRmse{}
+MPG RMSE). On the log scale, test MSPR is \TestMsprLog{}, or \MseRatio{}
+times the training residual mean square of \TrainMseLog{}. This
+comparison uses fitted log values before smearing, so both quantities
+are on the same scale. The mean test error is \TestBias{} MPG,
+indicating overall underprediction.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{observed-predicted.pdf}
+  \caption{Observed and predicted MPG for the held-out vehicles. Panels
+  share the same scales. Points above the dashed identity line correspond
+  to underprediction.}
+  \label{fig:observed}
+\end{figure}
+
+Errors are largest in 1980, the first held-out year. The model
+underpredicts \NumUnderEighty{} of the \NumEighty{} vehicles in that
+cohort, with a mean error of \EightyBias{} MPG. The cohort accounts
+for \EightySse{} of the total squared test error, and its four largest
+absolute errors account for \EightyBigSse{} of its own squared error.
+Both subsequent cohorts have smaller mean errors and lower RMSEs
+(Table~\ref{tab:test}). Figures~\ref{fig:observed} and~\ref{fig:test-errors}
+show how strongly the positive errors are concentrated in 1980. The pooled
+RMSE reflects this uneven distribution of squared errors across years.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{errors-by-year.pdf}
+  \caption{Test errors by model year, plotted as observed minus predicted
+  MPG. Boxplots summarize the individual points, and the dashed line marks
+  zero error.}
+  \label{fig:test-errors}
+\end{figure}
+
+\subsection{Prediction intervals}
+
+We first construct individual prediction intervals on the log-MPG
+scale. For a test vehicle with design vector \(x_i\), let \(X\) be
+the training design matrix and \(\widehat\sigma\) the residual standard
+error. The nominal 95\% interval endpoints on the MPG scale are
+\begin{equation}
+  \exp\left\{\widehat\eta(x_i)\pm
+    t_{0.975,\FinalDenDf}\widehat\sigma
+    \sqrt{1+x_i^\top(X^\top X)^{-1}x_i}\right\}.
+  \label{eq:interval}
+\end{equation}
+Exponentiation preserves quantile order, so we transform the two endpoints
+directly. The smearing factor in Equation~\eqref{eq:smearing} is used to
+estimate mean MPG. The \(1\) inside the square root represents variation
+for an individual vehicle, and the quadratic form represents uncertainty
+in the fitted log mean at its covariate values. Nominal coverage relies
+on independent, normally distributed log errors with constant variance
+and a mean relationship that holds for the later cohorts.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.96\linewidth]{prediction-intervals.pdf}
+  \caption{Observed test MPG and nominal 95\% individual prediction
+  intervals. Within each year, vehicles are ordered by fitted MPG.
+  Triangles mark observations outside their interval.}
+  \label{fig:intervals}
+\end{figure}
+
+\begin{samepage}
+The intervals contain \NumCovered{} of \NumTest{} observations
+(\OverallCoverage). Of the \NumMissed{} observations outside their
+intervals, \NumAbove{} are above the upper endpoint. Coverage is
+lowest in 1980 (\EightyCoverage), when \NumAboveEighty{} of the \NumMissedEighty{} misses
+are above the upper endpoint. This pattern agrees with the positive
+mean prediction error in that cohort. Table~\ref{tab:coverage} gives
+the counts by year. Coverage alone indicates how often the intervals
+contain the observations. The counts above and below the endpoints show
+where misses occur and help distinguish systematic underprediction
+from errors that are spread more evenly in both directions.
+\par
+\end{samepage}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Empirical coverage of nominal 95\% prediction intervals.
+  Below and above count observations beyond the lower and upper
+  endpoints, respectively.}
+  \label{tab:coverage}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Model year & \(n\) & Inside & Below & Above & Coverage \\
+    \midrule
+    \CoverageRows
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+
+Weight has the largest partial \(R^2\) among the predictor blocks in the
+final model. The fitted curve also shows why a single weight slope would
+give an incomplete description. A given increment in weight corresponds
+to a larger proportional decrease in MPG among lighter vehicles. That
+comparison holds year and origin fixed and summarizes the shape estimated
+from the training sample.
+
+The origin results sharpen the distinction between a raw group difference
+and a comparison at common covariate values. The training groups differ
+substantially in mean MPG and occupy different parts of the weight
+distribution. At common covariate values, the estimated percentage
+differences are small, with simultaneous intervals that allow modest
+differences. Because vehicle
+characteristics were observed, the analysis describes conditional
+associations. The adjusted estimates can still reflect vehicle
+characteristics omitted from the final regression. The results also
+depend on the shared weight curve in ranges with little cross-origin
+overlap.
+
+The held-out comparison addresses a different question from random-fold
+cross-validation. The linear time trend on the log scale is estimated
+within 1970--1979 and extended to later model years. In 1980, the first
+year beyond that range, underprediction is common and interval coverage
+is lowest. The 1981 and 1982 cohorts have lower RMSE and higher interval
+coverage. This pattern shows why accuracy within the development
+period and accuracy on later cohorts are best reported separately.
+The three held-out cohorts give a direct assessment for these years.
+Their size and short time span limit conclusions about the cause of the
+1980 errors or the model's accuracy in other periods.
+
+The evaluation concerns vehicles with recorded weight, model year, and
+origin. These covariates are available at prediction time in the test
+sample.
+
+\section{Reproducibility}
+\label{sec:reproducibility}
+
+The source file is \texttt{auto-mpg.data}. Rows with \texttt{?} in the
+horsepower field are excluded. We add 1900 to the stored model-year code
+and map origin codes 1, 2, and 3 to the United States, Europe, and Japan,
+respectively. The resulting chronological split matches the saved
+training and test tables.
+
+We use R 4.4.1 and fit regressions with \texttt{lm}. Bidirectional AIC
+selection uses \texttt{step}. The collinearity diagnostics, simultaneous
+contrasts, and graphics use \texttt{car} 3.1-3, \texttt{multcomp} 1.4-28,
+and \texttt{ggplot2} 3.5.1, respectively. Keeping observations in source
+file order, we call \texttt{set.seed(5205)} and use
+\texttt{sample(rep(seq\_len(10L), length.out = nrow(train)))}
+to generate the fold assignments. The Tukey calculations also use
+seed 5205.
+The project script \texttt{report new/reproduce.R} rebuilds the analysis
+from the raw data and regenerates the report's tables and figures.
+
+\clearpage
+\begin{thebibliography}{9}
+
+\bibitem[Akaike(1974)]{akaike1974}
+Hirotugu Akaike.
+A new look at the statistical model identification.
+\emph{IEEE Transactions on Automatic Control}, 19(6):716--723, 1974.
+\href{https://doi.org/10.1109/TAC.1974.1100705}{doi:10.1109/TAC.1974.1100705}.
+
+\bibitem[Duan(1983)]{duan1983}
+Naihua Duan.
+Smearing estimate: A nonparametric retransformation method.
+\emph{Journal of the American Statistical Association}, 78(383):605--610,
+1983.
+\href{https://doi.org/10.1080/01621459.1983.10478017}{doi:10.1080/01621459.1983.10478017}.
+
+\bibitem[Fox and Monette(1992)]{fox1992}
+John Fox and Georges Monette.
+Generalized collinearity diagnostics.
+\emph{Journal of the American Statistical Association}, 87(417):178--183,
+1992.
+\href{https://doi.org/10.1080/01621459.1992.10475190}{doi:10.1080/01621459.1992.10475190}.
+
+\bibitem[Hothorn et~al.(2008)Hothorn, Bretz, and Westfall]{hothorn2008}
+Torsten Hothorn, Frank Bretz, and Peter Westfall.
+Simultaneous inference in general parametric models.
+\emph{Biometrical Journal}, 50(3):346--363, 2008.
+\href{https://doi.org/10.1002/bimj.200810425}{doi:10.1002/bimj.200810425}.
+
+\bibitem[Quinlan(1993)]{quinlan1993}
+Ross Quinlan.
+\emph{Auto MPG} [Data set].
+UCI Machine Learning Repository, 1993.
+\href{https://doi.org/10.24432/C5859H}{doi:10.24432/C5859H}.
+
+\end{thebibliography}
+
+\end{document}
