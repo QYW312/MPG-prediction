@@ -1,6 +1,7 @@
 \documentclass{article}
 \usepackage{graphicx} % Required for inserting images
 \graphicspath{{overleaf/}}
+\usepackage{caption}
 \usepackage{float}
 \usepackage{parskip}
 \usepackage{amsmath}
@@ -11,13 +12,22 @@
 
 \counterwithin{figure}{subsection}
 \setcounter{tocdepth}{2}
-\newcommand{\reportfigure}[3][\linewidth]{%
-  \begin{figure}[!htbp]
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\newcommand{\reportfigure}[3][0.8\linewidth]{%
+  \begin{figure}[H]
     \centering
     \includegraphics[width=#1]{figures/#2.pdf}
     \caption{#3}
     \label{fig:#2}
   \end{figure}%
+}
+
+\captionsetup{
+    font=small,
+    labelfont=bf,
+    skip=5pt
 }
 
 \title{5205 Project}
@@ -132,7 +142,7 @@ power, and model year
 \subsection{Vehicle Weight, Horsepower, and Origin}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.5\linewidth]{figures/2.2.1-mpg-by-origin.png}
+    \includegraphics[width=0.55\linewidth]{figures/2.2.1-mpg-by-origin.png}
     \caption{MPG by region of origin.}
     \label{fig:boxplot}
 \end{figure}
@@ -141,23 +151,23 @@ Figure~\ref{fig:boxplot} shows the median MPG in three regions of origin. Japane
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.7\linewidth]{figures/2.2.2-weight-by-origin.png}
+    \includegraphics[width=0.6\linewidth]{figures/2.2.2-weight-by-origin.png}
     \caption{Weight versus MPG by Region of Origin, Colored by Horsepower}
     \label{fig:scatter}
 \end{figure}
 
-\noindent Overall, the three panels show a downward trend in Figure~\ref{fig:scatter}. The plot reveals a negative association between vehicle weight and MPG; heavier vehicles tend to achieve a lower MPG. This pattern is most pronounced in the USA: vehicles weighing around 2000 lbs mostly achieve 25--38 MPG, whereas those above 4000 lbs mostly fall to 10--18 MPG. Additionally, the color gradient indicates that heavier vehicles also have higher horsepower. This suggests that weight and horsepower are collinear. Consequently, horsepower may also contribute to the decrease in MPG, not solely by vehicle weight. However, the trend is less pronounced in Europe and Japan, where vehicles are mostly light and low power, and even among cars of similar weight, the MPG ranges widely. This suggests that factors beyond weight and horsepower may also influence fuel efficiency.
+\noindent Overall, these three panels show a downward trend in Figure~\ref{fig:scatter}. The plot reveals a negative association between vehicle weight and MPG; heavier vehicles tend to achieve a lower MPG. This pattern is most pronounced in the USA: vehicles weighing around 2000 lbs mostly achieve 25--38 MPG, whereas those above 4000 lbs mostly fall to 10--18 MPG. Additionally, the color gradient indicates that heavier vehicles also have higher horsepower. This suggests that weight and horsepower are collinear. Consequently, horsepower may also contribute to the decrease in MPG, not solely by vehicle weight. However, the trend is less pronounced in Europe and Japan, where vehicles are mostly light and low power, and even among cars of similar weight, the MPG ranges widely. It suggests that factors besides weight and horsepower may influence fuel efficiency as well.
 
-\reportfigure{2.2.3-mpg-and-weight}{Fuel economy and weight. Larger points indicate more horsepower. The solid curve is a LOESS fit and the dashed line is a linear fit.}
-\reportfigure{2.2.4-weight-overlap}{Weight distributions by origin. The dashed line marks the heaviest Japanese car in the training sample.}
+%\reportfigure{2.2.3-mpg-and-weight}{Fuel economy and weight. Larger points indicate more horsepower. The solid curve is a LOESS fit and the dashed line is a linear fit.}
+%\reportfigure{2.2.4-weight-overlap}{Weight distributions by origin. The dashed line marks the heaviest Japanese car in the training sample.}
 
-\FloatBarrier
+%\FloatBarrier
 %2.3
 \subsection{MPG Trends over Model Years}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.7\linewidth]{figures/2.3.1-mpg-by-model-year.png}
+    \includegraphics[width=0.6\linewidth]{figures/2.3.1-mpg-by-model-year.png}
     \caption{Mean MPG by model year and region of origin.}
     \label{fig:year-trend}
 \end{figure}
@@ -181,14 +191,14 @@ The heatmap also shows very high correlations among the independent variables, s
 \subsection{Response Transformation}
 
 We fitted the full predictor set to MPG and to natural-log MPG.
-Figure~\ref{fig:2.5.1-response-transformation} shows a more even residual spread
-for the log response, motivating the transformed candidates in
+Figure~\ref{fig:2.5.1-response-transformation} shows a more uniform residual spread
+for the log response, motivating the transformed response variable (MPG) in
 Section~\ref{sec:selection}. We compare all candidates using prediction errors
 in MPG.
 
-\reportfigure[0.72\linewidth]{2.5.1-response-transformation}{Scale-location plots for the full models fitted to MPG and log MPG.}
+\reportfigure[0.65\linewidth]{2.5.1-response-transformation}{Scale-location plots for the full models fitted to MPG and log MPG.}
 
-\clearpage
+\FloatBarrier
 
 %3
 \section{Model Selection and Cross-Validation}
@@ -200,21 +210,18 @@ in MPG.
 
 The full least-squares model includes all seven candidate predictors. Origin
 contributes two indicator coefficients, with U.S. cars as the reference group.
-The original-scale diagnostics in Figure~\ref{fig:3.1.1-full-model-diagnostics}
+The diagnostics on the original-scale in Figure~\ref{fig:3.1.1-full-model-diagnostics}
 show curvature and changes in residual spread. VIFs for horsepower, weight,
-cylinders, and displacement are 9.81, 10.84, 11.02, and 23.30, respectively.
-Their overlap makes individual coefficients harder to estimate precisely.
+cylinders, and displacement are 9.81, 10.84, 11.02, and 23.30, respectively. 
+The curvature in the residual plot suggests model misspecification, while high VIF values indicate multicolllinearity, making individual coefficients harder to estimate precisely.
 
-\reportfigure[0.81\linewidth]{3.1.1-full-model-diagnostics}{Residual, normal Q--Q, scale-location, and leverage plots for the full linear model on the MPG scale. Case labels refer to the original data rows.}
+\reportfigure[0.7\linewidth]{3.1.1-full-model-diagnostics}{Residual, normal Q--Q, scale-location, and leverage plots for the full linear model on the MPG scale. Case labels refer to the original data rows.}
 
 \FloatBarrier
+
 \subsection{AIC-Based Variable Selection}
 
-Forward, backward, and bidirectional AIC searches all retained weight, model year,
-and origin. On the original MPG scale, AIC fell from 1509.83 for the full model to
-1506.24 for the reduced model. We use this search for prediction. The origin
-comparison in Section~\ref{sec:origin} keeps weight, horsepower, and model year
-as prespecified controls.
+Forward, backward, and bidirectional AIC-based selection all retained weight, model year, and origin. On the original MPG scale, the AIC decreased from 1509.83 for the full model to 1506.24 for the reduced model. We use AIC-based selection to build the prediction model. However, for the origin analysis in Section~\ref{sec:origin}, we keep weight, horsepower, and model year as control variables to examine the effect of origin on MPG.
 
 \subsection{Candidate Models and Ten-Fold Cross-Validation}
 
@@ -256,24 +263,26 @@ Log MPG & Full log linear & 2.496 & $-463.78$ \\
 \end{table}
 
 The lowest cross-validated RMSE was 2.321 MPG for the full log-MPG model with
-quadratic weight and an interaction. The reduced log-MPG model with quadratic
+quadratic weight and interaction. The reduced log-MPG model with quadratic
 weight came within 0.010 MPG of that minimum. Adding the interaction to the
-reduced model raised RMSE slightly. We selected the reduced specification with
-a common weight curve. AIC comparisons in Table~\ref{tab:candidates} are made
+reduced model slightly raised the RMSE. We selected the reduced specification with
+a common weight curve. The AIC comparisons in Table~\ref{tab:candidates} are made
 within each response scale.
 
 \FloatBarrier
 \subsection{Final Predictive Model}
 
-Let $w$ denote weight in pounds, $y$ the four-digit model year, and $D_E$ and
-$D_J$ the indicators for Europe and Japan. The selected ordinary least-squares
-model is
+Based on the AIC-based variable selection and cross-validation results in Sections 3.2 and 3.3, we selected the reduced log-MPG model with a quadratic weight term as our final predictive OLS model： 
+
 \begin{equation}
 \log(\mathrm{MPG}) =
 \beta_0 + \beta_1 w + \beta_2 y + \beta_3 D_E + \beta_4 D_J
 + \beta_5 \left(\frac{w-3000}{1000}\right)^2 + \varepsilon.
 \label{eq:selected}
 \end{equation}
+Note: $w$ denote weight in pounds, $y$ the four-digit model year, and $D_E$ and
+$D_J$ the indicators for Europe and Japan. 
+
 The centered quadratic makes $\beta_1$ the slope with respect to weight at
 3,000 lb on the log scale. Table~\ref{tab:coefficients} reports the fitted
 coefficients. Their tests are exploratory because we used the same observations
@@ -299,7 +308,7 @@ Centered weight squared & $0.05551$ & $0.009126$ & $6.08$ & $<0.001$ \\
 
 \FloatBarrier
 
-The selected model explains 87.93\% of training variation in log MPG (adjusted $R^2=0.8773$). The residual standard error is 0.1075 on 301 degrees of freedom. The overall test gives $F(5,301)=438.6$ and $p<0.001$.
+The selected model explains 87.93\% of the variation in log MPG in the training sample, with an adjusted $R^2$ of 0.8773 and a residual standard error of 0.1075. These results suggest that weight, model year, and origin capture most of the variation in log MPG, even with a simpler model structure.
 
 \FloatBarrier
 
@@ -338,15 +347,17 @@ The test gives $F(8, 298) = 170.8$ with $p < 0.001$, so we reject the null hypot
 \hline
 Feature & Partial R-squared \\
 \hline
-Weight     & 0.781 \\
+Weight (linear and quadratic terms)     & 0.781 \\
 Model year & 0.349 \\
 Origin     & 0.003 \\
 \hline
 \end{tabular}
 \end{table}
 %4.2
-Weight has the largest partial $R^2$ (0.781). It indicates that weight explains approximately 78\% of the residual variation in mpg. Model year places second (0.349). It shows a substantial but smaller independent contribution. Origin has the smallest partial $R^2$ (0.003). It means that there is almost no explanatory power once weight and model year are controlled for. Overall, holding other variables constant, heavier vehicles have lower fuel efficiency.
+We then conduct partial F test on all features in the selected model in Section 3.4. Weight has the largest partial $R^2$ (0.781). It indicates that weight (linear and quadratic terms) explains approximately 78\% of the residual variation in mpg. Model year places second (0.349). It shows a substantial but smaller independent contribution. Origin has the smallest partial $R^2$ (0.003). It means that there is almost no explanatory power once weight and model year are controlled for. Overall, holding other variables constant, heavier vehicles have lower fuel efficiency.
 \subsection{Origin Effect: Partial F-Test}
+
+
 \label{sec:origin}
 
 \begin{table}[H]
@@ -363,7 +374,16 @@ With origin    & 301 & 2332.776 & 2 & 48.25505 & 3.11319 & 0.04589 \\
 \end{tabular}
 \end{table}
 %4.3
-
+The null hypothesis is that after controlling other predictors, 
+there is no difference in expected MPG among vehicles from 
+different origins. The alternative hypothesis is that after 
+controlling other predictors, at least one origin group differs 
+from another in expected MPG. From the table above, under the 
+null hypothesis, $p$ value is 0.04590 which is smaller than 0.05. 
+We fail to reject $H_0$. Thus, at the 5\% significance level, 
+there is significantly statistical evidence that vehicle origin 
+is relative to MPG. However, this hypothesis test only discusses 
+at least two origin groups.
 \subsection{Pairwise Origin Comparisons with Tukey Adjustment}
 
 \begin{table}[H]
@@ -381,17 +401,24 @@ Japan - Europe & 1.82 & 0.40 & [-0.93, 1.73] & 0.759 \\
 \end{tabular}
 \end{table}
 %4.4
+The differences in MPG between origin groups decrease 
+substantially after controlling for other predictors. The 
+difference between Japanese and American vehicles decreases 
+from 8.98 MPG to 1.29 MPG. It indicates that other predictors 
+play a more substantial role in explaining the variation in MPG. 
+Additionally, three adjusted $p$ value exceed 0.05. It means 
+that none of the pairwise comparisons with Turkey adjustment 
+remain statistically significant at 5\% significance level. 
+Overall, these findings show that the association between 
+origin and MPG is relatively modest.
 
 \section{Model Diagnostics and Influence}
 
 \subsection{Residual Diagnostic Plots}
 
-For the selected model, residuals stay near zero across the fitted range and
-their spread is fairly even. Several points in the lower tail of the Q--Q plot
-fall below the reference line (Figure~\ref{fig:5.1.1-final-model-diagnostics}).
-A normal error model may understate the chance of large negative residuals.
+Figure~\ref{fig:5.1.1-final-model-diagnostics} presents the residual diagnostics for the selected log-MPG model. The residuals are distributed around zero without a clear systematic pattern, and the scale-location plot shows a relatively constant residual spread. Compared with the original linear model, the selected model shows improvements in both linearity and variance stability. However, the Q–Q plot shows some departures from normality in the lower tail. Overall, the selected model provides a better fit, although minor deviations from the normality assumption remain.
 
-\reportfigure[0.86\linewidth]{5.1.1-final-model-diagnostics}{Residual diagnostics for the selected log-MPG model. Case labels refer to the original data rows.}
+\reportfigure[0.6\linewidth]{5.1.1-final-model-diagnostics}{Residual diagnostics for the selected log-MPG model. Case labels refer to the original data rows.}
 
 \FloatBarrier
 \subsection{Variance Inflation Factors}
@@ -434,94 +461,188 @@ individual observations.
 \FloatBarrier
 
 
-\section{Out-of-Sample Model Validation (1980–1982)}
-
+%6
+%6
+%6
+\section{Out-of-Sample Model Validation (1980--1982)}
+%6.1
 \subsection{Prediction and Evaluation Metrics}
 
-We applied the selected model to all 85 test vehicles without refitting. Test
-RMSE was 4.88 MPG, compared with 2.33 MPG in ten-fold cross-validation.
-Predicting the training mean MPG for every test vehicle gives an RMSE of
-12.44 MPG. Test mean squared prediction error (MSPR) on the log scale was
-0.02432, about 2.10 times the training residual mean square of 0.01156.
+The final model evaluation is based on 85 vehicles from the model years 1980 to 1982 (27 vehicles from 1980, 28 from 1981 and 30 from 1982). These vehicles were excluded in all previous steps, including model selection, cross validation, and parameter estimation. The model was selected in section 3.7.
 
+\begin{eqnarray*}
+\log(\mathrm{MPG}_i) &=& \beta_0 + \beta_1\,\mathrm{weight}_i + \beta_2\left(\frac{\mathrm{weight}_i-3000}{1000}\right)^2 \\
+&& +\ \beta_3\,\mathrm{year}_i + \beta_4\,\mathrm{Europe}_i + \beta_5\,\mathrm{Japan}_i + \varepsilon_i .
+\end{eqnarray*}
+
+\noindent where $\mathrm{year}_i$ stands for the model year of the vehicle (e.g.\ 1975), and $\mathrm{Europe}_i$ as well as $\mathrm{Japan}_i$ are indicator variables for the country of origin (reference category: USA). For the quadratic term of the weight, the value (weight in lb $-$ 3000) / 1000 is used. The model was trained with 307 vehicles from the model years 1970 to 1979.
+
+This assessment is more demanding than the ten-fold cross-validation from Section 3.6. In the case of cross-validation, vehicles from the same period as the training data are used for validation; the model years of all vehicles of this assessment, on the other hand, are after the training period.
+
+The model creates predictions on the logarithmic scale. To convert them to MPG, the exponential value is applied to the prediction and then multiplied by the mean value of $\exp(\mathrm{residual})$ over the training vehicles to compensate for the distortion in the return transformation. The 95\% prediction intervals are calculated on the logarithmic scale and then converted into MPG at both limits. For each assessment vehicle $i$, the observed MPG value $y_i$ and the predicted MPG value $\hat{y}_i$ are compared. The prediction error is $e_i = y_i - \hat{y}_i$. A positive error means that the model predicts the MPG too low.
+
+The errors are summarized by five key figures. (i) The average error is the mean of $e_i$ and indicates a systematic distortion of the predictions. (ii) The mean squared prediction error (MSPR) is the mean value of $e_i^2$; its square root, the RMSE, is given in MPG. (iii) The mean absolute error (MAE) is the average value of absolute errors and is less sensitive to large errors than the RMSE. (iv) The mean absolute percentage error (MAPE) results from the mean value of the absolute errors, each divided by the observed MPG value, multiplied by 100. (v) The coverage rate is the proportion of vehicles whose observed MPG value is within the 95\% prediction interval. With adequate model performance, this proportion should be about 95\%.
+%6.2
 \subsection{Prediction Performance by Model Year}
+\label{sec:perf}
 
-Table~\ref{tab:validation} reports errors by model year. We define mean error
-as observed minus predicted MPG, so positive values indicate underprediction.
-MAE and MAPE denote mean absolute error and mean absolute percentage error.
-MSPR is in MPG squared, and RMSE and MAE are in MPG.
+The forecast performance for vehicles of younger model years was significantly worse than in cross-validation; the major errors were concentrated in model year 1980. Table~\ref{tab:testmetrics} shows the key figures in total and by model year. For all 85 evaluation vehicles, the RMSE was 4.88 MPG (MSPR = 23.79), the MAE was 3.55 MPG and the MAPE 10.7\%. The RMSE was thus about twice as high as the value of 2.33 MPG determined during cross-validation; the MSPR was approximately four times as large as the mean squared error in cross-validation.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
-\caption{Prediction errors for later model years}
-\label{tab:validation}
-\begin{tabular}{@{}lrrrrrr@{}}
-\toprule
-Model year & $n$ & Mean error & MSPR & RMSE & MAE & MAPE \\
-\midrule
-1980 & 27 & 4.58 & 47.62 & 6.90 & 5.66 & 15.85\% \\
-1981 & 28 & 0.83 &  9.86 & 3.14 & 2.37 &  8.31\% \\
-1982 & 30 & 1.24 & 15.35 & 3.92 & 2.74 &  8.24\% \\
-Overall & 85 & 2.17 & 23.79 & 4.88 & 3.55 & 10.68\% \\
-\bottomrule
+\caption{Errors by model year and coverage of 95\% prediction intervals}
+\label{tab:testmetrics}
+\begin{tabular}{lrrrrrrr}
+\hline
+Year & $n$ & Mean error & MSPR & RMSE & MAE & MAPE (\%) & Coverage (\%) \\
+\hline
+1980    & 27 & 4.58 & 47.617 & 6.900 & 5.66 & 15.85 & 59.3 \\
+1981    & 28 & 0.83 & 9.857  & 3.140 & 2.37 & 8.31  & 89.3 \\
+1982    & 30 & 1.24 & 15.347 & 3.918 & 2.74 & 8.24  & 93.3 \\
+\hline
+Overall & 85 & 2.17 & 23.789 & 4.877 & 3.55 & 10.68 & 81.2 \\
+\hline
 \end{tabular}
+
+\vspace{2pt}
+\begin{minipage}{0.9\linewidth}
+\footnotesize
+\textit{Notes:} Error = observed MPG $-$ predicted MPG, so positive mean errors denote underprediction. MSPR = mean squared prediction error. Coverage is the percentage of vehicles whose observed MPG lies inside the 95\% prediction interval. Test data: model years 1980--1982.
+\end{minipage}
 \end{table}
 
-\FloatBarrier
+The forecast performance varied greatly by model year. Model year 1980 performed the worst with an RMSE of 6.90 MPG and a MAPE of 15.9\%. Although the RMSE for 1982 was higher than for 1981, the MAE values were similar at 2.74 MPG and 2.37 MPG respectively. This indicates that some vehicles of the 1982 model year had large errors, instead of the errors being larger across all vehicles (section~\ref{sec:err}).
+
+Model year 1980 is closest to the period contained in the training record and nevertheless has the largest errors. The weak forecast performance for model year 1980 can therefore not be explained solely by how far the model year is from the training period.
+%6.3
 \subsection{Observed vs. Predicted MPG}
 
-Observed MPG sits above predicted MPG for many 1980 cars in
-Figure~\ref{fig:6.3.1-observed-vs-predicted}. The overall mean error is
-2.17 MPG, with the largest mean error in 1980.
+As Figure~\ref{fig:obspred} shows, the model predicted the MPG too low for most vehicles of the 1980 model year. Most points for model year 1980 are above the reference line. This means that the observed MPG in most vehicles was higher than predicted. The points for model year 1981 are close to the reference line, without any noticeable systematic deviation. Most of the points for 1982 are also close to the line; however, some vehicles deviate sharply, mainly upwards.
 
-\reportfigure{6.3.1-observed-vs-predicted}{Observed and predicted MPG by test model year. Points above the dashed diagonal indicate underprediction.}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{overleaf/figures/6.3.1-observed-vs-predicted.pdf}
+    \caption{Comparison of the predicted and observed MPG values of the evaluation vehicles by model year. The dashed 45-degree line indicates the correspondence of predicted and observed values.}
+    \label{fig:obspred}
+\end{figure}
 
-\FloatBarrier
+Within each model year, vehicles with higher predicted MPG values also tended to have higher observed values. The problem with model year 1980 was not that there was no clear relationship between predicted and observed MPG values, but that the forecasts were too low overall.
+%6.4
 \subsection{Prediction Error Analysis by Year}
+\label{sec:err}
 
-The model underpredicted MPG for 23 of 27 vehicles in 1980. That year accounted
-for 63.6\% of total squared test error. The four largest absolute errors in 1980
-contributed 49.8\% of that year's squared error. The earliest test year had
-the largest errors despite being closest to the training period.
+Figure~\ref{fig:errors} shows the prediction errors of the individual vehicles -- observed MPG value minus predicted MPG value -- as well as the error distributions by model year as box plots.
 
-\reportfigure{6.4.1-prediction-errors-by-year}{Observed minus predicted MPG by test model year.}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{overleaf/figures/6.4.1-prediction-errors-by-year.pdf}
+    \caption{Prediction errors (observed minus predicted MPG) by model year, shown as box plots with the individual vehicles overlaid.}
+    \label{fig:errors}
+\end{figure}
 
-\FloatBarrier
+The median error for model year 1980 was about 3.5 MPG; the total interquartile distance was above 0, and the dispersion of the errors was also large. For model year 1982, the median error was about 1.4 MPG, and the box was narrow. However, there were two clear outliers at about 9 MPG and 13 MPG. These outliers explain why the RMSE for model year 1982 was higher in section~\ref{sec:perf} than for 1981.
+
+Table~\ref{tab:top4} shows the four vehicles of the 1980 model year with the biggest absolute errors. For all four vehicles, the MPG was predicted to be 10.8 to 14.1 MPG too low. Three of them were diesel vehicles (VW Dasher, Audi 5000S and VW Rabbit C); the fourth was a Mazda GLC, a small economical car.
+
+\begin{table}[H]
+\centering
+\caption{Four largest absolute errors in 1980, in MPG}
+\label{tab:top4}
+\begin{tabular}{lrrr}
+\hline
+Vehicle & Observed & Predicted & Error \\
+\hline
+Mazda GLC             & 46.6 & 32.48 & 14.12 \\
+VW Dasher (diesel)    & 43.4 & 30.21 & 13.19 \\
+Audi 5000S (diesel)   & 36.4 & 24.12 & 12.28 \\
+VW Rabbit C (diesel)  & 44.3 & 33.51 & 10.79 \\
+\hline
+\end{tabular}
+
+\vspace{2pt}
+\begin{minipage}{0.9\linewidth}
+\footnotesize
+\textit{Notes:} Error = observed MPG $-$ predicted MPG.
+\end{minipage}
+\end{table}
+
+A possible explanation for these errors is that the model uses vehicle weight, model year and country of origin, but there is no variable on the type of fuel in the dataset. Therefore, the model cannot distinguish diesel vehicles from others. However, diesel vehicles generally achieve higher MPG values than gasoline vehicles with comparable weight.
+
+Another possibility is that the model assumes that fuel efficiency will improve by the same percentage each year (about 2.9\% per year, model year coefficient in section 3). If fuel efficiency improved faster after 1979, this could have led to a similar underestimation as in the 1980 model year. This statement has not yet been verified.
+%6.5
 \subsection{Prediction Intervals and Empirical Coverage}
 
-We computed individual 95\% prediction intervals on the log scale and
-exponentiated the endpoints. The intervals contained 69 of 85 outcomes
-(81.2\%). Of the 16 misses, 15 observed values exceeded the upper endpoint.
-Coverage was lowest for 1980 (59.3\%), consistent with the underprediction
-in that year.
+According to Table~\ref{tab:coverage}, the 95\% prediction intervals covered 81.2\% of all evaluation vehicles. Model year 1980 shows the lowest coverage rate. As MPG values increased, the prediction intervals became wider (Figure~\ref{fig:intervals}).
 
-\reportfigure{6.5.1-prediction-intervals}{Individual 95\% prediction intervals and observed MPG. Vehicles are ordered by predicted MPG within each year.}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{overleaf/figures/6.5.1-prediction-intervals.pdf}
+    \caption{95\% prediction intervals and observed MPG values by model year. The vehicles are sorted according to the predicted MPG value. Triangles mark vehicles whose observed MPG value is outside the prediction interval.}
+    \label{fig:intervals}
+\end{figure}
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
-\caption{Empirical coverage of the 95\% prediction intervals}
+\caption{Observed coverage of 95\% prediction intervals}
 \label{tab:coverage}
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Model year & $n$ & Inside & Below & Above & Coverage \\
-\midrule
-1980 & 27 & 16 & 1 & 10 & 59.3\% \\
-1981 & 28 & 25 & 0 &  3 & 89.3\% \\
-1982 & 30 & 28 & 0 &  2 & 93.3\% \\
-Overall & 85 & 69 & 1 & 15 & 81.2\% \\
-\bottomrule
+\begin{tabular}{lrrrrr}
+\hline
+Year & $n$ & Inside & Below & Above & Coverage (\%) \\
+\hline
+1980    & 27 & 16 & 1 & 10 & 59.3 \\
+1981    & 28 & 25 & 0 & 3  & 89.3 \\
+1982    & 30 & 28 & 0 & 2  & 93.3 \\
+\hline
+Overall & 85 & 69 & 1 & 15 & 81.2 \\
+\hline
 \end{tabular}
+
+\vspace{2pt}
+\begin{minipage}{0.9\linewidth}
+\footnotesize
+\textit{Notes:} Inside = observed MPG within the 95\% prediction interval; Below and Above = observed MPG below the lower limit or above the upper limit.
+\end{minipage}
 \end{table}
+
+The coverage rate varied greatly by model year. For model year 1980, it was 59.3\% (16 of 27 vehicles); 11 vehicles were outside the interval. With an actual coverage rate of 95\%, about 1.4 cases outside the interval would be expected for 27 vehicles. That 11 or more vehicles are outside would therefore be an extremely unlikely coincidence with a probability below 0.001\%.
+
+Although the coverage rates for 1981 and 1982 are slightly below 95\%, given about 30 vehicles per model year, they are compatible with an actual coverage rate of 95\%. For example, if the actual coverage rate is 95\%, the probability that at least three of 28 vehicles are outside the interval is about 16\%.
+
+Overall, the model worked well for the model years 1981 and 1982. For model year 1980, on the other hand, the MPG was systematically predicted to be too low. The problem was less that the prediction intervals were too narrow, but rather that their center was too low. Therefore, caution is advised when applying the model to vehicles from model years after the training period -- especially in the event of rapid changes in the trend of fuel efficiency.
+
+
 
 \FloatBarrier
 \subsection{Summary of Findings}
 
-Weight was the strongest predictor in the selected model. The adjusted origin
-differences were smaller than the raw group differences, with simultaneous
-intervals that included zero. Across the test years, prediction errors were
-larger than cross-validation suggested, and many observed MPG values exceeded
-the model's prediction intervals. The held-out years give a direct measure of
-forecasting accuracy for the later vehicles in this dataset.
+The selected log-MPG model includes weight, a quadratic weight term,
+model year, and origin. Its cross-validated RMSE is 2.331 MPG, only
+0.010 MPG higher than that of the best-performing candidate. By
+combining AIC-based variable selection with cross-validation, we
+obtained a simpler model with comparable predictive performance.
+
+Weight is the strongest predictor of fuel efficiency, followed by
+model year. Although the partial F-test provides weak evidence of
+an association between origin and MPG ($p=0.04589$), the differences
+between origin groups decrease considerably after controlling for
+other vehicle characteristics. None of the pairwise comparisons
+remains statistically significant after Tukey adjustment. Furthermore,
+the sensitivity analysis shows that the significance of the origin
+effect depends on individual observations. These results suggest that
+vehicle characteristics explain much of the observed variation in
+fuel efficiency across origins.
+
+The selected model shows improved linearity, more stable residual
+variance, and lower multicollinearity, although some departures
+from normality remain in the lower residual tail.
+
+Despite its good fit to the training data, the model performs less
+well on vehicles from later model years. The RMSE increases from
+2.331 MPG in cross-validation to 4.88 MPG on the test set. The empirical
+coverage of the 95\% prediction intervals is 81.2\%, with the lowest
+coverage of 59.3\% in 1980. Overall, the model captures the main
+relationships in the training data, but its ability to predict fuel
+efficiency for later vehicles remains limited.
 
 \begin{thebibliography}{9}
 \bibitem{auto-mpg}
