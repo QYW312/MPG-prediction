@@ -58,8 +58,13 @@ blockquote {background:#f2f7f7; border-color:#086c6b; font-size:.96em;}
 
 ```{r report-setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
-invisible(knitr::knit_child("coding.Rmd", quiet = TRUE,
-                           options = list(include = FALSE, fig.keep = "none")))
+invisible(knitr::knit_child("../analysis/mpg_analysis.Rmd", quiet = TRUE,
+                           options = list(include = FALSE, fig.show = "hide")))
+
+report_figure <- function(name) {
+  extension <- if (knitr::is_latex_output()) ".pdf" else ".png"
+  knitr::include_graphics(file.path("..", "figures", paste0(name, "-1", extension)))
+}
 ```
 
 # Fuel Economy and Vehicle Origin
@@ -97,8 +102,8 @@ offer an incomplete answer. The Japanese
 cars in our training sample weighed about `r format(round(weight_gap), big.mark = ",")`
 pounds less, on average, than the U.S. cars.
 
-```{r show-mpg-weight, fig.cap="Larger points denote more horsepower. The solid curve traces the local trend.", fig.width=8, fig.height=3.4}
-plot_weight
+```{r show-mpg-weight, fig.cap="Larger points denote more horsepower. The solid curve traces the local trend."}
+report_figure("figure-01-mpg-weight")
 ```
 
 The steepest part of the curve lies among the lightest vehicles. If a
@@ -137,8 +142,8 @@ car weighed `r format(upper_japan, big.mark = ",")` pounds.
 Of the `r summary_by_origin["USA","N"]` U.S. cars,
 `r above_japan` exceeded that weight.
 
-```{r show-weight-overlap, fig.width=8, fig.height=2.6, fig.cap="Each dot represents one training vehicle. The dashed line marks the heaviest Japanese car."}
-plot_overlap
+```{r show-weight-overlap, fig.cap="Each dot represents one training vehicle. The dashed line marks the heaviest Japanese car."}
+report_figure("figure-02-weight-overlap")
 ```
 
 The data support comparisons across all three origins most directly
@@ -299,8 +304,8 @@ MPG scale, AIC fell from `r round(AIC(model), 2)` to
 `r round(aic_summary$AIC[1], 2)`. Curvature in the full model’s residuals
 prompted us to test a quadratic weight term.
 
-```{r show-refinement-residuals, fig.cap="Adding a quadratic weight term reduces curvature. Logging MPG evens out the residual spread.", fig.width=9, fig.height=3.0}
-plot_residuals
+```{r show-refinement-residuals, fig.cap="Adding a quadratic weight term reduces curvature. Logging MPG evens out the residual spread."}
+report_figure("figure-03-refinement-residuals")
 ```
 
 #### Comparing predictions on a common scale
@@ -325,8 +330,8 @@ so we kept the common curve.
 
 #### Residual patterns
 
-```{r show-diagnostics, fig.cap="Residual diagnostics for the log MPG model. Labels identify training cases.", fig.width=8, fig.height=4.9}
-plot_diagnostics(final_model)
+```{r show-diagnostics, fig.cap="Residual diagnostics for the log MPG model. Labels identify training cases."}
+report_figure("figure-04-final-model-diagnostics")
 ```
 
 The residual trend stays near zero and the spread is fairly even. Several
@@ -371,8 +376,8 @@ benchmark, even though its accuracy declined on later vehicles.
 table_validation
 ```
 
-```{r show-observed-vs-predicted, fig.width=8, fig.height=3.5, fig.cap="Points above the diagonal show where the model underestimated MPG."}
-plot_predictions
+```{r show-observed-vs-predicted, fig.cap="Points above the diagonal show where the model underestimated MPG."}
+report_figure("figure-05-observed-vs-predicted")
 ```
 
 #### How large were the errors?

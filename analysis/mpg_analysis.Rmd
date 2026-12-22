@@ -6,6 +6,7 @@ output:
     toc_depth: 2
     number_sections: true
     latex_engine: xelatex
+    fig_crop: false
     keep_tex: false
 header-includes:
   - \usepackage{float}
@@ -27,14 +28,19 @@ if (!isTRUE(knitr::opts_knit$get("child"))) {
     echo = FALSE,
     results = "markup",
     message = FALSE,
-    warning = FALSE,
-    fig.keep = "all",
-    fig.path = "../figures/",
-    fig.align = "center",
-    dev = "png",
-    dpi = 300
+    warning = FALSE
   )
 }
+
+knitr::opts_chunk$set(
+  fig.keep = "all",
+  fig.path = "../figures/",
+  fig.align = "center",
+  fig.retina = 1,
+  out.width = "100%",
+  dev = if (knitr::is_latex_output()) c("pdf", "png") else c("png", "pdf"),
+  dpi = 300
+)
 
 options(knitr.kable.NA = "")
 
@@ -173,7 +179,7 @@ table_origin
 
 ## Vehicle Weight, Horsepower, and Origin
 
-```{r mpg-weight, fig.width=8, fig.height=3.4}
+```{r figure-01-mpg-weight, fig.width=8, fig.height=3.4}
 plot_weight <- ggplot(train, aes(x = weight, y = mpg)) +
   geom_point(aes(color = origin, size = horsepower), alpha = 0.6) +
   geom_smooth(
@@ -198,7 +204,7 @@ plot_weight <- ggplot(train, aes(x = weight, y = mpg)) +
 plot_weight
 ```
 
-```{r weight-overlap, fig.width=8, fig.height=2.6}
+```{r figure-02-weight-overlap, fig.width=8, fig.height=2.6}
 plot_overlap <- ggplot(train, aes(weight, origin, color = origin)) +
   geom_vline(xintercept = upper_japan, linetype = "dashed", color = "#5F7583") +
   geom_point(position = position_jitter(width = 0, height = 0.23, seed = 5205),
@@ -497,7 +503,7 @@ table_candidates <- report_table(refinement_summary[, 1:3], digits = 3,
 table_candidates
 ```
 
-```{r refinement-residuals, fig.width=9, fig.height=3.0}
+```{r figure-03-refinement-residuals, fig.width=9, fig.height=3.0}
 plot_candidates <- c(
   "Full linear", "Reduced with quadratic weight", "Reduced log MPG + quadratic"
 )
@@ -667,7 +673,7 @@ table_contrasts
 
 ## Residual Diagnostic Plots
 
-```{r diagnostics, fig.width=8, fig.height=4.9}
+```{r figure-04-final-model-diagnostics, fig.width=8, fig.height=4.9}
 # 05. Diagnostics and influence ----
 plot_diagnostics(final_model)
 ```
@@ -778,7 +784,7 @@ table_validation
 
 ## Observed vs. Predicted MPG
 
-```{r observed-vs-predicted, fig.width=8, fig.height=3.5}
+```{r figure-05-observed-vs-predicted, fig.width=8, fig.height=3.5}
 year_colors <- c("1980" = "#B74C27", "1981" = "#236A99", "1982" = "#11796F")
 plot_predictions <- ggplot(validation, aes(predicted, actual, color = year)) +
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "gray35") +

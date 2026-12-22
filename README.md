@@ -33,7 +33,7 @@ UCI Auto MPG Dataset
 - data/: Raw and processed data
 - analysis/: Statistical analysis
 - report/: Final report
-- figures/: Visualizations
+- [figures/](figures/): Visualizations. Files starting with `figure-01-` through `figure-05-` follow the figure numbers in the report. The PDF report uses the vector PDFs, and the HTML report uses the PNGs. Rendering either the analysis or the report regenerates both formats.
 
 ## Requirements
 
