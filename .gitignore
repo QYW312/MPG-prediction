@@ -57,6 +57,7 @@ src/*.dll
 # R Markdown intermediate files
 *_files/
 *.tex
+!/overleaf/main.tex
 *.log
 *.aux
 *.toc
