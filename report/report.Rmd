@@ -103,7 +103,7 @@ cars in our training sample weighed about `r format(round(weight_gap), big.mark 
 pounds less, on average, than the U.S. cars.
 
 ```{r show-mpg-weight, fig.cap="Larger points denote more horsepower. The solid curve traces the local trend."}
-report_figure("figure-01-mpg-weight")
+report_figure("mpg-weight")
 ```
 
 The steepest part of the curve lies among the lightest vehicles. If a
@@ -143,7 +143,7 @@ Of the `r summary_by_origin["USA","N"]` U.S. cars,
 `r above_japan` exceeded that weight.
 
 ```{r show-weight-overlap, fig.cap="Each dot represents one training vehicle. The dashed line marks the heaviest Japanese car."}
-report_figure("figure-02-weight-overlap")
+report_figure("weight-overlap")
 ```
 
 The data support comparisons across all three origins most directly
@@ -305,7 +305,7 @@ MPG scale, AIC fell from `r round(AIC(model), 2)` to
 prompted us to test a quadratic weight term.
 
 ```{r show-refinement-residuals, fig.cap="Adding a quadratic weight term reduces curvature. Logging MPG evens out the residual spread."}
-report_figure("figure-03-refinement-residuals")
+report_figure("refinement-residuals")
 ```
 
 #### Comparing predictions on a common scale
@@ -331,7 +331,7 @@ so we kept the common curve.
 #### Residual patterns
 
 ```{r show-diagnostics, fig.cap="Residual diagnostics for the log MPG model. Labels identify training cases."}
-report_figure("figure-04-final-model-diagnostics")
+report_figure("diagnostics")
 ```
 
 The residual trend stays near zero and the spread is fairly even. Several
@@ -377,7 +377,7 @@ table_validation
 ```
 
 ```{r show-observed-vs-predicted, fig.cap="Points above the diagonal show where the model underestimated MPG."}
-report_figure("figure-05-observed-vs-predicted")
+report_figure("observed-vs-predicted")
 ```
 
 #### How large were the errors?
