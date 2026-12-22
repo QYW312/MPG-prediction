@@ -203,53 +203,49 @@ records. The horsepower restriction gives the full and reduced
 regressions a common basis for comparison. It also defines the
 complete-case sample to which the reported estimates apply.
 
-\begin{table}[!htbp]
+\begin{table}[!t]
   \centering
-  \caption{Descriptive statistics for the \NumTrain{} vehicles from 1970--1979.}
+  \small
+  \caption{Training sample summary (\NumTrain{} vehicles, 1970--1979).}
   \label{tab:descriptive}
-  \begin{tabular}{@{}lrrrrr@{}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
     \toprule
     Variable & Mean & SD & Median & Minimum & Maximum \\
     \midrule
     \SummaryRows
     \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{table}[tbp]
-  \centering
-  \caption{Fuel economy and vehicle characteristics by origin in the
-  \NumTrain{} training records from 1970--1979.}
+  \end{tabular*}
+  \par\medskip
+  \caption{Fuel economy and vehicle characteristics by origin in the training sample.}
   \label{tab:origins}
-  \small
-  \begin{tabular}{@{}lrrrrrr@{}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
     \toprule
-    Origin & \(n\) & Share & Mean MPG & MPG SD & Mean weight (lb) & Mean power (hp) \\
+    Origin & \(n\) & Share & Mean MPG & SD (MPG) & Mean weight (lb) & Mean power (hp) \\
     \midrule
     \OriginRows
     \bottomrule
-  \end{tabular}
+  \end{tabular*}
 \end{table}
 
-\begin{figure}[tbp]
+\begin{samepage}
+The European and Japanese training means exceed the U.S.\ mean by
+\RawEuropeUsa{} and \RawJapanUsa{} MPG, respectively (Table~\ref{tab:origins}).
+Of the \NumTrainUsa{} U.S.\ vehicles, \UsAboveJapan{} weigh more than the
+heaviest Japanese vehicle. That limits comparisons at higher weights
+(Figure~\ref{fig:weight}). The pooled MPG--weight curve flattens among
+heavier vehicles, motivating a weight slope that varies with weight.
+\par
+\end{samepage}
+
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\linewidth]{weight-mpg.pdf}\\[4pt]
+  \includegraphics[width=\linewidth]{weight-mpg.pdf}\par\smallskip
   \includegraphics[width=\linewidth]{weight-overlap.pdf}
-  \caption{Fuel economy and vehicle weight in the training sample. The
-  upper panel compares a pooled LOESS smooth (solid) with a linear fit
-  (dashed). The lower panel shows weight by origin. The dashed line marks
-  the maximum weight among Japanese training vehicles, \HighestWeightJapan{} lb.}
+  \caption{Weight and fuel economy in the training sample. The upper panel
+  compares the pooled LOESS and linear fits. The lower panel shows weight by
+  origin, with the dashed line at the Japanese maximum of \HighestWeightJapan{} lb.}
   \label{fig:weight}
 \end{figure}
-
-In the training data, the mean MPG for Europe and Japan exceeds the
-U.S.\ mean by \RawEuropeUsa{} and \RawJapanUsa{} MPG, respectively (Table~\ref{tab:origins}).
-Weight distributions also differ across the groups. Of the \NumTrainUsa{} U.S.\
-vehicles, \UsAboveJapan{} weigh more than the heaviest Japanese vehicle
-(Figure~\ref{fig:weight}). The limited overlap makes it difficult to
-estimate whether the Japan--U.S.\ difference changes at higher weights.
-Across all origins, the MPG--weight curve flattens among heavier vehicles,
-which motivates allowing the weight slope to vary with weight.
 
 The training correlations of MPG with weight, horsepower, and model year
 are \(\CorMpgWeight\), \(\CorMpgHp\), and \(\CorMpgYear\), respectively.

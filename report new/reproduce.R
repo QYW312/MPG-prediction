@@ -174,7 +174,7 @@ save_figure("2.2.2-mpg-weight-facets", 8, 2.6, {
     paper_theme
 })
 
-save_figure("2.2.3-mpg-weight", 8, 2.65, {
+save_figure("2.2.3-mpg-weight", 8, 3.1, {
   plot_weight <- ggplot(train, aes(x = weight, y = mpg)) +
     geom_point(aes(color = origin, size = horsepower), alpha = 0.6) +
     geom_smooth(
@@ -187,14 +187,23 @@ save_figure("2.2.3-mpg-weight", 8, 2.65, {
     ) +
     scale_linetype_manual(values = c(Linear = "dashed", LOESS = "solid")) +
     labs(
-      x = "Weight (lbs)", y = "MPG",
-      color = "Origin", size = "Horsepower", linetype = "Trend"
+      x = "Weight (lb)", y = "MPG",
+      color = "Origin", size = "Horsepower", linetype = "Fit"
     ) +
     scale_color_manual(values = origin_colors) +
+    guides(
+      color = guide_legend(order = 1, nrow = 1, override.aes = list(size = 2.8)),
+      size = guide_legend(order = 2, nrow = 1),
+      linetype = guide_legend(order = 3, nrow = 1)
+    ) +
     paper_theme +
-    theme(legend.key.height = grid::unit(0.4, "cm"),
-          legend.spacing.y = grid::unit(0.18, "cm"),
-          legend.margin = margin(2, 2, 2, 2))
+    theme(
+      legend.position = "bottom",
+      legend.box = "horizontal",
+      legend.box.spacing = grid::unit(2, "mm"),
+      legend.spacing.x = grid::unit(2, "mm"),
+      legend.margin = margin(0, 0, 0, 0)
+    )
   plot_weight
 })
 
