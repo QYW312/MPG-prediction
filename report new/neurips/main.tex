@@ -7,7 +7,7 @@
 \renewcommand{\@notice}{}
 \makeatother
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,booktabs,graphicx,microtype}
+\usepackage{amsmath,booktabs,float,graphicx,microtype}
 \usepackage[hidelinks]{hyperref}
 \renewcommand{\ttdefault}{lmtt}
 \graphicspath{{figures/}{report new/neurips/figures/}}
@@ -265,22 +265,17 @@ and changes in the types of vehicles represented. The year coefficient
 in the regression describes a change across model years at the same
 weight and origin.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=.74\linewidth]{training-by-year.pdf}
-  \caption{Mean MPG by origin and model year in the training period.
-  Each point describes the vehicles observed in that group and year.}
+  \caption{Mean MPG by origin and model year in the training sample.}
   \label{fig:training-year}
-\end{figure}
-
-\begin{figure}[!htbp]
-  \centering
+  \par\medskip
   \includegraphics[width=.74\linewidth]{correlations.pdf}
   \caption{Pearson correlations among the quantitative training variables.}
   \label{fig:corr}
 \end{figure}
 
-\clearpage
 \section{Regression and model selection}
 \label{sec:methods}
 
